@@ -3353,6 +3353,20 @@ function recordNotes(up) {
   return notes.map(([t, b]) => `<section class="p-4 rounded-3xl bg-[#F5F7FA] space-y-1.5"><div class="text-[13px] font-black text-[#1B64DA]">📝 내 기록 코치 노트 · Pro</div><div class="text-[15px] font-black text-[#191F28]">${t}</div><p class="text-[13px] font-semibold text-[#4E5968] leading-relaxed">${b}</p></section>`).join('');
 }
 
+/** 회복도 막대: 네온관처럼 빛나는 막대. 분홍에서 보라를 지나 민트로 차오른다(85% 넘으면 민트 끝) */
+const RECOVERY_NEON = ['#FF2E93', '#9B5CFF', '#2EE6B6'];
+function recoveryBar(name, pct) {
+  const p = Math.max(0, Math.min(100, pct)), end = p >= 85 ? RECOVERY_NEON[2] : p >= 50 ? RECOVERY_NEON[1] : RECOVERY_NEON[0];
+  return `
+    <div class="space-y-1.5">
+      <div class="flex justify-between text-sm font-black"><span>${name}</span><span style="color:${end};text-shadow:0 0 8px ${end}">${pct}%</span></div>
+      <div class="rounded-full" style="position:relative;height:10px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)">
+        ${p > 0 ? `<div class="rounded-full" style="position:absolute;top:0;bottom:0;left:0;width:${p}%;background:linear-gradient(90deg,${RECOVERY_NEON.join(',')});background-size:${(10000 / p).toFixed(1)}% 100%;box-shadow:0 0 6px ${end},0 0 14px ${end}66"><div class="rounded-full" style="position:absolute;left:4px;right:4px;top:2px;height:2px;background:rgba(255,255,255,.55)"></div></div>` : ''}
+        <div class="rounded-full" style="position:absolute;top:-4px;bottom:-4px;width:2px;left:85%;background:rgba(255,255,255,.7);box-shadow:0 0 4px rgba(255,255,255,.6)" aria-hidden="true"></div>
+      </div>
+    </div>`;
+}
+
 function renderReports() {
   const tab = state.reportSubTab, guide = state.uiMode === 'guide';
   let body = '';
@@ -3360,12 +3374,8 @@ function renderReports() {
     const rank = E.rankMusclesByRecovery(state.fat, clock());
     body = `
       <h1 class="text-lg font-black text-[#191F28]">${state.log.length ? `지금은 ${MUSCLE[rank[0].muscle]} 운동이 좋아요` : '모든 부위가 준비됐어요'}</h1>
-      <div class="space-y-4">${rank.map((r) => `
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-sm font-black"><span>${MUSCLE[r.muscle]}</span><span>${r.recovery_pct}%</span></div>
-          <div class="h-2.5 bg-[#F2F4F6] rounded-full overflow-hidden"><div class="h-full rounded-full ${r.recovery_pct >= 85 ? 'bg-[#00C48C]' : 'bg-[#FF6B00]'}" style="width:${r.recovery_pct}%"></div></div>
-        </div>`).join('')}</div>
-      <p class="text-[13px] text-[#6B7684]">85% 이상이면 다시 운동하기 좋아요.</p>
+      <div class="space-y-4">${rank.map((r) => recoveryBar(MUSCLE[r.muscle], r.recovery_pct)).join('')}</div>
+      <p class="text-[13px] text-[#6B7684]">85% 이상이면 다시 운동하기 좋아요. 막대의 흰 눈금이 85%예요.</p>
       ${recoveryPick()}`;
   } else if (tab === 'growth') {
     const total = state.log.reduce((t, l) => t + l.volume, 0);
