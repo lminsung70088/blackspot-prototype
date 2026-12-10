@@ -1119,11 +1119,40 @@ function renderOnboarding() {
     ];
     // D57. 같은 사람도 기구마다 무게가 다르다(레그 프레스는 스쿼트의 1.85배). 어느 기구로 잰 무게인지 고르게 한다
     const refChips = (k) => BASE_REFS[k] ? `<div class="grid grid-cols-2 gap-1.5">${BASE_REFS[k].map(([id, name]) => `<button onclick="state.baseRef.${k}='${id}'; state.base10RM.${k}=Math.min(baseMax('${k}'), state.base10RM.${k}); render();" aria-pressed="${state.baseRef[k] === id}" class="min-h-[44px] px-1 rounded-xl text-[13px] font-black border-2 transition ${state.baseRef[k] === id ? 'border-[#FF2E93] bg-[#FFF5F9] text-[#FF2E93]' : 'border-transparent bg-white text-[#4E5968]'}"><span class="block bg-white rounded-lg my-1">${exerciseImage(byId(id).illustration_key, 48, '')}</span>${name}</button>`).join('')}</div>` : '';
+    const ask = baseAsk();
+    // D127. 홈짐은 덤벨 1개 무게로 묻는다. 칸마다 '안 해 봤어요'를 누르면 그 부위만 몸무게로 시작
+    const HOME_ITEMS = [
+      { key: 'chest', hint: '한 손에 하나씩 든 덤벨 1개 무게' },
+      { key: 'back', hint: '한 손으로 든 덤벨 1개 무게' },
+      { key: 'leg', hint: '두 손으로 가슴 앞에 든 덤벨 1개 무게' }
+    ];
+    const homeItems = HOME_ITEMS.map((it) => {
+      const ex = byId(homeRef(it.key));
+      const skip = state.baseSkip[it.key];
+      return `
+            <div class="p-3.5 rounded-2xl bg-[#F5F7FA] space-y-2.5">
+              <div class="flex items-center gap-3">
+                <span class="shrink-0 bg-white rounded-lg">${exerciseImage(ex.illustration_key, 48, '')}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13px] font-black text-[#191F28]">${ex.name}${ex.id === 'hp_10' ? ' (바닥에 누워서)' : ''}</div>
+                  <div class="text-[13px] font-bold text-[#8B95A1]">${it.hint}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <button onclick="state.baseSkip.${it.key}=!state.baseSkip.${it.key}; render();" aria-pressed="${skip}" class="min-h-[44px] px-3 rounded-xl text-[13px] font-black border-2 transition ${skip ? 'border-[#FF2E93] bg-[#FFF5F9] text-[#FF2E93]' : 'border-transparent bg-white text-[#4E5968]'}">${skip ? '안 해 봤어요 ✓' : '안 해 봤어요'}</button>
+                <div class="flex items-center gap-2 ${skip ? 'opacity-45 pointer-events-none' : ''}">
+                  <button aria-label="덤벨 무게 줄이기" onclick="stepHome('${it.key}', -1)" class="w-8 h-8 rounded-lg bg-white font-black">-</button>
+                  <span class="w-12 text-center text-sm font-black text-[#191F28]">${skip ? '-' : `${state.homeBase[it.key]}kg`}</span>
+                  <button aria-label="덤벨 무게 늘리기" onclick="stepHome('${it.key}', 1)" class="w-8 h-8 rounded-lg bg-white font-black">+</button>
+                </div>
+              </div>
+            </div>`;
+    }).join('');
     content = `
       <div class="space-y-4 pt-2">
         <div>
-          <h1 class="text-2xl font-black text-[#191F28] leading-snug">10번 겨우 들 수 있는<br/>무게를 알려주세요</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">대표 동작 3가지만 알려주시면 나머지 무게는 자동으로 계산해요. 가슴과 하체는 어느 기구로 잰 무게인지도 골라 주세요.</p>
+          <h1 class="text-2xl font-black text-[#191F28] leading-snug">${ask === 'none' ? '운동 경력을<br/>알려주세요' : ask === 'dumbbell' ? '10번 겨우 들 수 있는<br/>덤벨 무게를 알려주세요' : '10번 겨우 들 수 있는<br/>무게를 알려주세요'}</h1>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">${ask === 'none' ? (state.place === '맨몸 운동' ? '맨몸 운동은 무게 없이 횟수와 버티는 시간으로 해요.' : '집에 덤벨이 없어서 무게는 묻지 않아요. 몸무게로 가볍게 시작하고 운동하면서 맞춰요.') : ask === 'dumbbell' ? '덤벨 운동 3가지만 알려주시면 나머지 무게는 자동으로 계산해요. 안 해 본 운동은 안 해 봤어요를 눌러 주세요.' : '대표 동작 3가지만 알려주시면 나머지 무게는 자동으로 계산해요. 가슴과 하체는 어느 기구로 잰 무게인지도 골라 주세요.'}</p>
         </div>
 
         <div class="space-y-2">
@@ -1133,6 +1162,7 @@ function renderOnboarding() {
           </div>
         </div>
 
+        ${ask === 'none' ? '' : `
         <button onclick="state.isBeginnerUnknown=!state.isBeginnerUnknown; if(state.isBeginnerUnknown) beginnerBase(); render();" class="w-full p-4 rounded-2xl border-2 text-left flex items-center justify-between transition ${state.isBeginnerUnknown ? 'border-[#00C48C] bg-[#E8FFF6]' : 'border-transparent bg-[#F5F7FA]'}">
           <div>
             <div class="text-sm font-black text-[#191F28]">🌱 초보자라서 잘 몰라요</div>
@@ -1142,7 +1172,7 @@ function renderOnboarding() {
         </button>
 
         <div class="space-y-2.5 ${state.isBeginnerUnknown ? 'opacity-45 pointer-events-none' : ''}">
-          ${items.map((it) => `
+          ${ask === 'dumbbell' ? homeItems : items.map((it) => `
             <div class="p-3.5 rounded-2xl bg-[#F5F7FA] space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
@@ -1159,6 +1189,7 @@ function renderOnboarding() {
             </div>
           `).join('')}
         </div>
+        `}
       </div>
     `;
   } else if (s === 11) {
@@ -1494,7 +1525,7 @@ const state = {
   gender: '남성', age: 34, heightCm: 177, weightKg: 74, goal: '근육량 증가', targetWeightKg: 74, focusParts: ['가슴'], bodyCompUploaded: false,
   pushAllowed: true, voiceAllowed: true, earphoneConnected: true, aiDataConsent: false, notifyTiming: 'before_90m', notifyMorning: '09:00',
   place: '헬스장', gymName: '짐박스피트니스 구로디지털단지점', homeEquip: ['dumbbell'], owned: { dumbbell: [], kettlebell: [] },
-  weeklyFreq: 3, weekdays: ['mon', 'wed', 'fri'], experience: 'under_1y', splitPick: null, dayOverride: {}, count: 5, defaultCount: 5, planWeeks: 8, base10RM: { chest: 40, back: 45, leg: 70 }, baseRef: { chest: 'hp_05', leg: 'kd_04' }, isBeginnerUnknown: false,
+  weeklyFreq: 3, weekdays: ['mon', 'wed', 'fri'], experience: 'under_1y', splitPick: null, dayOverride: {}, count: 5, defaultCount: 5, planWeeks: 8, base10RM: { chest: 40, back: 45, leg: 70 }, baseRef: { chest: 'hp_05', leg: 'kd_04' }, isBeginnerUnknown: false, homeBase: { chest: 8, back: 10, leg: 12 }, baseSkip: { chest: false, back: false, leg: false },
   coachId: 'clara', persona: 'pacemaker', nickname: '꾸준한수달', uiMode: 'guide',
   authProvider: null, authEmail: '', authMode: 'signup', authView: 'choose', authPick: null, authBusy: null, authError: '', authForm: { email: '', pw: '', pw2: '', phone: '', code: '' }, lastAuth: null, consent: { age: false, terms: false, privacy: false, health: false },
   activeTab: 'home', reportSubTab: 'recovery', bodyRecords: [], pendingBody: null, bodyErrors: [], bodyScan: false,
@@ -1576,8 +1607,37 @@ const BASE_REFS = { chest: [['hp_05', '체스트 프레스 머신'], ['hp_01', '
 const baseMax = (k) => (state.baseRef[k] === 'kd_04' ? 400 : 240);
 /** 엔진에 넘기는 기준 종목(계수 1.00) 무게. 초보자 자동 시작은 이미 기준 종목 무게다 */
 function baseKg(k) {
+  const ask = baseAsk();
+  if (ask === 'none' || (ask === 'dumbbell' && state.baseSkip[k])) return beginnerOf(k);
+  if (ask === 'dumbbell' && !state.isBeginnerUnknown) {
+    // 덤벨 1개 무게로 받는다. 엔진은 두 손 합계로 저장하므로 덤벨 개수를 곱한 뒤 기준 종목 무게로 바꾼다
+    const ex = byId(homeRef(k));
+    return E.normalizeBaseInput(state.homeBase[k] * ex.implement_count, ex);
+  }
   const ref = state.baseRef[k];
   return state.isBeginnerUnknown || !ref ? state.base10RM[k] : E.normalizeBaseInput(state.base10RM[k], byId(ref));
+}
+/** D127. 가입 10단계에서 무엇을 묻는지: 헬스장은 기구 무게, 덤벨 있는 홈짐은 덤벨 무게, 그 밖은 묻지 않음 */
+function baseAsk() {
+  if (state.place === '헬스장') return 'gym';
+  return state.place === '홈짐·소도구' && state.homeEquip.includes('dumbbell') ? 'dumbbell' : 'none';
+}
+/** D127. 홈짐은 덤벨 운동으로 묻는다. 벤치가 없으면 바닥에 누워서 하는 플로어 프레스 */
+const homeRef = (k) => ({ chest: state.homeEquip.includes('bench') ? 'hp_03' : 'hp_10', back: 'hpl_04', leg: 'kd_03' })[k];
+/** 묻지 않거나 '안 해 봤어요'인 부위는 몸무게로 가볍게 시작 (초보자 자동 시작과 같은 계산) */
+function beginnerOf(k) {
+  const b = E.beginnerBase10Rm(state.weightKg, state.gender === '남성' ? 'male' : 'female');
+  return { chest: b.chest_kg, back: b.back_kg, leg: b.leg_kg }[k];
+}
+/** 덤벨 1개 무게 +/-. 가진 덤벨 무게를 골랐으면 그 무게들 사이로만 움직인다 */
+function stepHome(k, dir) {
+  const owned = [...state.owned.dumbbell].sort((a, b) => a - b);
+  const now = state.homeBase[k];
+  if (owned.length) {
+    const next = dir > 0 ? owned.find((kg) => kg > now) : [...owned].reverse().find((kg) => kg < now);
+    state.homeBase[k] = next ?? (owned.includes(now) ? now : owned[0]);
+  } else state.homeBase[k] = Math.min(50, Math.max(1, now + dir));
+  render();
 }
 function beginnerBase() {
   const b = E.beginnerBase10Rm(state.weightKg, state.gender === '남성' ? 'male' : 'female');
