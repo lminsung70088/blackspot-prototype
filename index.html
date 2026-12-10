@@ -590,6 +590,7 @@ function renderIntro() {
       </div>
 
       <div class="space-y-4">
+        ${INVITE ? `<p class="p-3 rounded-2xl bg-[#191F28] text-white text-[13px] font-bold text-center">🤝 ${INVITE.from}님이 주간 대결에 초대했어요. 가입하면 바로 시작돼요.</p>` : ''}
         <div class="flex justify-center gap-1.5">
           ${[0, 1, 2].map((i) => `<span class="h-1.5 rounded-full transition-all ${i === state.introPage ? 'w-7 brand-gradient' : 'w-2 bg-gray-200'}"></span>`).join('')}
         </div>
@@ -1942,6 +1943,8 @@ function completeOnboarding() {
   playCoachLine(getSelectedCoach(), 'start');
   makeBoard();
   showToast(`${state.nickname}님의 오늘 운동이 준비됐어요.`);
+  // D128. 초대 링크로 깔고 가입할 때 대결에 동의했으면 바로 대결이 시작된다
+  if (INVITE && state.invitePending && state.consent.match) { state.matchConsent = true; joinInvite(); }
   render();
 }
 
@@ -2350,7 +2353,7 @@ function pickAuth(p) {
 }
 // 동의 4줄: 14세·약관·개인정보·건강 관련 정보 (D66)
 const consentDone = () => state.consent.age && state.consent.terms && state.consent.privacy && state.consent.health;
-function setAllConsent(on) { state.consent = { age: on, terms: on, privacy: on, health: on }; render(); }
+function setAllConsent(on) { state.consent = { age: on, terms: on, privacy: on, health: on, match: on && !!INVITE }; render(); }
 function agreeAndContinue() { if (!consentDone()) return; state.sheet = null; continueAuth(); }
 let authTimer = null;
 /** 이메일·휴대폰은 입력 화면으로, 카카오·애플·구글은 1초 연결하는 척 한 뒤 끝낸다 */
@@ -2492,6 +2495,179 @@ function selectTime(t) {
   refreshPushNotes();
 }
 
+// ── 1:1 주간 친구 대결 (D128, 2026-12-10 오너 결정) ─────────────────────
+// 출시 때 넣는다. 무료. 이번 주 목표 대비 출석 %로 겨룬다. 상대에게는 닉네임·이번 주 횟수/목표·오늘 했는지·전적·응원만 보인다.
+// 무게·종목·몸 정보·통증은 보이지 않는다(D67). 대결 때문에 따로 보내는 푸시는 없다(D15).
+// 실제 앱: 회원은 카톡(휴대폰 공유 창)으로 앱 링크를 보내고, 친구가 앱을 깔고 가입하면 저절로 대결이 시작된다.
+// 프로토타입: 링크는 이 프로토타입 주소에 초대 코드를 붙인 것이다. 그 링크로 열면 가입을 마치는 순간 대결이 시작된다.
+
+const MATCH_TAGS = ['☕ 커피 한 잔', '🍗 단백질 한 끼', '🤝 자존심 대결', '🔥 페이스메이커'];
+const MATCH_MIN_GOAL = 2;
+/** 프로토타입용 상대. 실제 앱에서는 서버가 상대의 이번 주 횟수만 알려 준다 */
+const DEMO_FRIEND = { name: '새벽러너', days: [1, 2, 4, 6] };
+
+// 링크로 들어온 초대 (실제 앱: 안드로이드는 플레이 스토어 설치 정보, 아이폰은 붙여넣기 허용 한 번)
+const INVITE = (() => {
+  const q = new URLSearchParams(location.search);
+  const code = q.get('i');
+  if (!/^\d{6}$/.test(code ?? '')) return null;
+  const tag = MATCH_TAGS[Number(q.get('tag'))] ?? MATCH_TAGS[2];
+  return { code, from: (q.get('from') ?? '친구').slice(0, 12), tag };
+})();
+state.match = null;
+state.matchConsent = false;
+state.matchBlocked = [];
+state.matchTag = 0;
+state.consent.match = false;
+state.invitePending = !!INVITE;
+
+const weekOf = (d) => addDays(d, -((dow(d) + 6) % 7));
+const pctOf = (n, goal) => Math.min(100, Math.round((n / goal) * 100));
+const fmtCode = (c) => `${c.slice(0, 3)}-${c.slice(3)}`;
+/** D128. 2종목 이상 마친 날을 하루 1회로 센다 (20분만 하기·보드 완주도 같은 기준). 실제 앱은 서버가 올라온 기록으로 센다 */
+function myCount(week) {
+  const end = addDays(week, 6);
+  return new Set(state.log.filter((l) => l.date >= week && l.date <= end && l.exercises >= 2).map((l) => l.date)).size;
+}
+function friendCount(week, upTo) {
+  let n = 0;
+  for (let d = week; d <= upTo && d <= addDays(week, 6); d = addDays(d, 1)) if (DEMO_FRIEND.days.includes(dow(d))) n += 1;
+  return n;
+}
+/** D128. 한 주의 목표는 그 주에 처음 본 값으로 고정한다. 중간에 바꾸면 다음 주부터 */
+function goalOf(week) {
+  const m = state.match;
+  m.goals[week] ??= state.weeklyFreq;
+  return m.goals[week];
+}
+function weekResult(week) {
+  const me = pctOf(myCount(week), goalOf(week)), them = pctOf(friendCount(week, addDays(week, 6)), DEMO_FRIEND.days.length);
+  return { week, me, them, out: me > them ? 'win' : me < them ? 'lose' : 'draw' };
+}
+/** 지난 주들의 결과 (월요일 정오에 정해진다. 프로토타입은 날짜가 넘어가면 바로) */
+function pastResults() {
+  const m = state.match, out = [];
+  for (let w = weekOf(m.since); w < weekOf(state.date); w = addDays(w, 7)) out.push(weekResult(w));
+  return out;
+}
+
+function startMatch(friend, tag) {
+  state.match = { status: 'on', friend, tag, since: state.date, goals: {}, cheered: {} };
+  goalOf(weekOf(state.date));
+}
+function openMatchInvite() { openSheet(state.matchConsent ? 'matchInvite' : 'matchConsent'); }
+function agreeMatch() { state.matchConsent = true; state.sheet = INVITE && !state.match && state.invitePending ? null : 'matchInvite'; if (state.sheet === null) joinInvite(); render(); }
+function joinInvite() {
+  state.invitePending = false;
+  if (state.matchBlocked.includes(INVITE.from)) return showToast('차단한 상대라 대결을 시작하지 않았어요.');
+  startMatch(INVITE.from, INVITE.tag);
+  showToast(`${INVITE.from}님과 주간 대결이 시작됐어요.`);
+}
+/** 카톡 등으로 앱 링크 보내기. 휴대폰 기본 공유 창을 연다 (카카오 SDK 없이) */
+async function sendInvite() {
+  const code = state.match?.code ?? String(Math.floor(100000 + Math.random() * 900000));
+  const tag = MATCH_TAGS[state.matchTag];
+  const link = `${location.origin}${location.pathname}?i=${code}&from=${encodeURIComponent(state.nickname)}&tag=${state.matchTag}`;
+  const text = `${state.nickname}님이 BLACKSPOT 주간 운동 대결에 초대했어요 (${tag}). 앱을 깔고 가입하면 대결이 바로 시작돼요. 초대 코드 ${fmtCode(code)}`;
+  state.match = { status: 'waiting', code, tag };
+  state.sheet = null;
+  render();
+  try {
+    if (navigator.share) await navigator.share({ title: 'BLACKSPOT 친구 대결', text, url: link });
+    else { await navigator.clipboard.writeText(`${text}\n${link}`); showToast('초대 링크를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.'); }
+  } catch { /* 공유 창을 닫았으면 그대로 기다린다 */ }
+}
+function cancelInvite() { state.match = null; render(); }
+/** 프로토타입용: 친구가 링크로 앱을 깔고 가입했다고 친다 */
+function demoFriendJoined() { const tag = state.match.tag; startMatch(DEMO_FRIEND.name, tag); showToast(`${DEMO_FRIEND.name}님이 가입해서 대결이 시작됐어요.`); render(); }
+function enterCode() {
+  const v = (document.getElementById('match-code')?.value ?? '').replace(/\D/g, '');
+  if (v.length !== 6) return showToast('초대 코드 6자리를 넣어 주세요.');
+  state.sheet = null;
+  startMatch(DEMO_FRIEND.name, MATCH_TAGS[2]);
+  showToast(`${DEMO_FRIEND.name}님과 주간 대결이 시작됐어요.`);
+  render();
+}
+function cheer(icon) { state.match.cheered[state.date] = icon; showToast(`${state.match.friend}님에게 ${icon}를 보냈어요.`); render(); }
+function endMatch(block) {
+  const f = state.match.friend;
+  if (block) state.matchBlocked = [...state.matchBlocked, f];
+  state.match = null; state.sheet = null;
+  showToast(block ? `${f}님을 차단했어요. 다시 대결할 수 없어요.` : '대결을 끝냈어요. 상대에게 따로 알리지 않아요.');
+  render();
+}
+
+/** 결과는 사실로만 말한다 (D117): 누가 앞섰는지, 비겼는지 */
+const resultLine = (r, me, them) => (r.out === 'draw' ? '비겼어요' : `${r.out === 'win' ? me : them}님이 앞섰어요`);
+function renderMatchCard() {
+  const m = state.match;
+  const box = (inner) => `<section class="p-4 rounded-3xl bg-[#F5F7FA] space-y-3" aria-label="친구 대결">${inner}</section>`;
+  const head = (sub) => `<div><div class="text-base font-black text-[#191F28]">🤝 친구와 주간 대결</div><p class="text-[13px] font-semibold text-[#6B7684] mt-0.5">${sub}</p></div>`;
+  if (INVITE && state.invitePending && !m) return box(`${head(`${INVITE.from}님이 대결에 초대했어요 (${INVITE.tag}). 동의하면 바로 시작돼요.`)}
+    <button onclick="openSheet('matchConsent')" class="${CTA}">동의하고 대결 시작</button>`);
+  if (!m) {
+    if (state.weeklyFreq < MATCH_MIN_GOAL) return box(`${head('대결은 주 2회 이상 운동하는 회원만 할 수 있어요. 지금은 주 1회예요.')}
+      <button onclick="editStep(8)" class="${SOFT}">운동 요일 바꾸기</button>`);
+    return box(`${head('친구 한 명과 이번 주 목표를 누가 더 지키나 겨뤄요. 무게는 보이지 않아요.')}
+      <button onclick="openMatchInvite()" class="${CTA}">카톡으로 친구 초대하기</button>
+      <button onclick="openSheet('matchCode')" class="w-full py-2 text-[13px] font-black text-[#4E5968]">초대 코드가 있어요</button>`);
+  }
+  if (m.status === 'waiting') return box(`${head(`초대를 보냈어요 (${m.tag}). 친구가 앱을 깔고 가입하면 대결이 바로 시작돼요.`)}
+    <div class="text-[13px] font-bold text-[#4E5968]">초대 코드 ${fmtCode(m.code)}</div>
+    <div class="grid grid-cols-2 gap-2"><button onclick="sendInvite()" class="py-3 rounded-2xl bg-white text-[13px] font-black text-[#191F28]">다시 보내기</button><button onclick="cancelInvite()" class="py-3 rounded-2xl bg-white text-[13px] font-black text-[#6B7684]">초대 취소</button></div>
+    <button onclick="demoFriendJoined()" class="w-full py-2 text-[13px] font-black text-[#FF2E93]">미리보기: 친구가 가입했다고 치기</button>
+    <p class="text-[13px] text-center text-[#6B7684]">마지막 버튼은 프로토타입용이에요.</p>`);
+  const week = weekOf(state.date), goal = goalOf(week), mine = myCount(week), theirs = friendCount(week, state.date);
+  const past = pastResults(), last = past.at(-1), tally = ['win', 'draw', 'lose'].map((k) => past.filter((r) => r.out === k).length);
+  const meToday = state.log.some((l) => l.date === state.date && l.exercises >= 2), themToday = DEMO_FRIEND.days.includes(dow(state.date));
+  const row = (name, n, g, today) => { const p = pctOf(n, g); return `
+    <div class="space-y-1">
+      <div class="flex items-center justify-between text-[13px] font-black text-[#191F28]"><span>${name}${today ? ' · 오늘 했어요 ✓' : ''}</span><span>${n}/${g}회 · ${p}%</span></div>
+      <div class="h-2.5 rounded-full bg-white overflow-hidden"><div class="h-full brand-gradient" style="width:${p}%"></div></div>
+    </div>`; };
+  const sent = m.cheered[state.date];
+  return box(`
+    <div class="flex items-start justify-between gap-2">${head(`${m.friend}님과 · ${m.tag}`)}<button onclick="openSheet('matchMenu')" aria-label="대결 메뉴" class="px-3 rounded-xl bg-white text-[13px] font-black text-[#4E5968] shrink-0">···</button></div>
+    ${last ? `<button onclick="openSheet('matchResult')" class="w-full p-3 rounded-2xl bg-[#191F28] text-white text-left text-[13px] font-black">지난주 ${resultLine(last, '나', m.friend).replace('나님이', '내가')} · 나 ${last.me}% / ${m.friend} ${last.them}% <span class="text-[#FF8A00]">결과 카드 ›</span></button>` : ''}
+    ${row('나', mine, goal, meToday)}
+    ${row(m.friend, theirs, DEMO_FRIEND.days.length, themToday)}
+    <p class="text-[13px] font-semibold text-[#6B7684]">2종목 이상 마친 날을 1회로 세요. 이번 주 결과는 다음 주 월요일 정오에 정해져요.${past.length ? ` 전적 ${tally[0]}승 ${tally[1]}무 ${tally[2]}패.` : ''}</p>
+    ${meToday && themToday ? `<p class="text-[13px] font-bold text-[#191F28]">${m.friend}님이 🔥 자극받음을 보냈어요.</p>` : ''}
+    ${themToday ? (sent ? `<p class="text-[13px] font-bold text-[#6B7684]">오늘 ${sent}를 보냈어요.</p>` : `<div class="grid grid-cols-2 gap-2"><button onclick="cheer('👏')" class="py-3 rounded-2xl bg-white text-[13px] font-black text-[#191F28]">👏 수고했어요</button><button onclick="cheer('🔥')" class="py-3 rounded-2xl bg-white text-[13px] font-black text-[#191F28]">🔥 자극받음</button></div>`) : ''}`);
+}
+
+const MATCH_SHEETS = {
+  matchConsent: () => [INVITE && state.invitePending ? `${INVITE.from}님과 대결할까요?` : '친구에게 보이는 것', `
+    <div class="p-4 rounded-2xl bg-[#F5F7FA] space-y-2 text-sm leading-relaxed">
+      <p><b>대결 상대에게 보이는 것:</b> 닉네임, 이번 주 목표와 운동 횟수, 오늘 운동했는지, 전적, 응원</p>
+      <p><b>보이지 않는 것:</b> 무게, 운동 종목, 키·몸무게·체성분, 아파서 멈춘 기록</p>
+      <p class="text-[13px] text-[#6B7684]">대결은 언제든 끝낼 수 있고, 끝내면 더는 보이지 않아요.</p>
+    </div>
+    <button onclick="agreeMatch()" class="${CTA}">동의하고 계속</button>
+    <button onclick="closeSheet()" class="${SOFT}">안 할래요</button>`],
+  matchInvite: () => ['카톡으로 친구 초대', `
+    <p class="text-[13px] font-semibold text-[#6B7684]">링크를 받은 친구가 앱을 깔고 가입하면 대결이 바로 시작돼요. 진 사람이 무엇을 할지 하나 골라 주세요. 앱에서 돈이나 포인트를 걸지는 않아요.</p>
+    <div class="grid grid-cols-2 gap-2">${MATCH_TAGS.map((t, i) => `<button onclick="state.matchTag=${i}; render();" aria-pressed="${state.matchTag === i}" class="py-3 rounded-2xl text-[13px] font-black border-2 ${state.matchTag === i ? 'border-[#FF2E93] bg-[#FFF5F9] text-[#FF2E93]' : 'border-transparent bg-[#F5F7FA] text-[#4E5968]'}">${t}</button>`).join('')}</div>
+    <button onclick="sendInvite()" class="${CTA}">카톡으로 초대 링크 보내기</button>`],
+  matchCode: () => ['초대 코드 넣기', `
+    <p class="text-[13px] font-semibold text-[#6B7684]">링크가 안 열리면 친구가 보낸 초대 코드 6자리를 넣어 주세요.</p>
+    <input id="match-code" type="text" inputmode="numeric" maxlength="7" aria-label="초대 코드 6자리" placeholder="000-000" class="w-full p-4 rounded-2xl bg-[#F5F7FA] text-center text-lg font-black tracking-widest" />
+    <button onclick="enterCode()" class="${CTA}">대결 시작</button>`],
+  matchMenu: () => [`${state.match.friend}님과의 대결`, `
+    <button onclick="endMatch(false)" class="${SOFT}">대결 끝내기</button>
+    <button onclick="endMatch(true)" class="${SOFT}">이 상대 차단하기</button>
+    <button onclick="state.sheet=null; showToast('운영팀 메일로 알리는 창이 열려요. 프로토타입에서는 보내지 않아요.'); render();" class="${SOFT}">문제 알리기</button>
+    <p class="text-[13px] text-center text-[#6B7684]">끝내도 상대에게 따로 알리지 않아요. 끝낸 뒤 다른 친구와 새로 대결할 수 있어요.</p>`],
+  matchResult: () => { const r = pastResults().at(-1), m = state.match, past = pastResults(); return ['지난주 결과 카드', `
+    <div class="p-6 rounded-[32px] brand-gradient text-white space-y-4">
+      <div class="flex items-center justify-between text-[13px] font-black"><span>BLACKSPOT 주간 대결</span><span>${r.week.replaceAll('-', '.')} 주</span></div>
+      <h2 class="text-2xl font-black">지난주 결과<br/>${resultLine(r, state.nickname, m.friend)}</h2>
+      <div class="grid grid-cols-2 gap-2 text-center">${[[state.nickname, r.me], [m.friend, r.them]].map(([n, p]) => `<div class="py-3 rounded-2xl bg-black/25"><div class="text-xl font-black">${p}%</div><div class="text-[13px] font-bold">${n}</div></div>`).join('')}</div>
+      <p class="text-sm font-bold">${m.tag} · 전적 ${past.filter((x) => x.out === 'win').length}승 ${past.filter((x) => x.out === 'draw').length}무 ${past.filter((x) => x.out === 'lose').length}패</p>
+    </div>
+    <button onclick="state.sheet=null; showToast('사진첩에 저장했어요. 프로토타입에서는 저장하는 척만 해요.'); render();" class="${DARK}">사진첩에 저장·공유</button>`]; },
+};
+
 // 가입 뒤의 화면: 오늘 운동, 세트 진행, 마무리, 리포트, 내 설정, 아래에서 올라오는 창
 const CTA = 'w-full py-4 rounded-2xl brand-gradient text-white text-sm font-black cta-shadow active:scale-[0.99] transition';
 const DARK = 'w-full py-4 rounded-2xl bg-[#191F28] text-white text-sm font-black';
@@ -2530,6 +2706,7 @@ function renderHome() {
           <div class="text-lg font-black text-[#191F28]">${kday(next)} ${state.time}</div>
           <div class="text-sm font-bold text-[#4E5968]">${day}</div>
         </section>
+        ${renderMatchCard()}
         <button onclick="newDay(); render();" class="${CTA}">다음 운동일로 넘어가 보기</button>
         <button onclick="comeBackAfter(21)" class="${SOFT}">3주 쉬고 같은 운동 날로 돌아와 보기</button>
         <p class="text-[13px] text-center text-[#6B7684]">프로토타입용 버튼이에요. 오늘 기록에 맞춰 무게가 바뀌는지 볼 수 있어요.</p>
@@ -2646,6 +2823,7 @@ function renderHome() {
           }).join('')}
         </div>
       </section>
+      ${renderMatchCard()}
     </div>`;
 }
 
@@ -2929,6 +3107,7 @@ const NOTE = '<p class="text-[13px] text-[#6B7684] leading-snug">이 안내는 �
 /** D124. Pro 화면의 혜택 목록 (D58·D99·D119·D121·D122·D123) */
 const PRO_ADDS = ['지난 기록을 보고 다음 운동 무게·횟수를 올리거나 내려요', '처음 3개월은 잘 해내면 다음에 바로 한 칸 올려요', '몸이 지치면 쉬어 가는 주를 권해요', '결석하면 이번 주 계획을 다시 짜고 회복된 부위부터 날짜를 권해요', '힘이 얼마나 늘었는지 그래프로 보여 줘요', '체성분 결과지 사진을 찍으면 숫자를 읽어 줘요', '코치 10명 중 누구든 골라요', '내 기록을 보고 왜 바뀌었는지 코치 노트로 알려 줘요'];
 const SHEETS = {
+  ...MATCH_SHEETS,
   notify: () => ['알림 받을 시각', `
     <p class="text-[13px] font-semibold text-[#6B7684]">하루 중 언제든 고를 수 있어요. 운동하는 날 이 시각에 알려 드려요.</p>
     ${notifyWheel()}`],
@@ -3013,7 +3192,7 @@ const SHEETS = {
     const item = (k, t) => `<div class="flex items-center gap-2"><button onclick="state.consent.${k}=!state.consent.${k}; render();" role="checkbox" aria-checked="${c[k]}" class="flex-1 py-1 flex items-center gap-3 text-left"><span class="auth-check ${c[k] ? 'on' : ''}">✓</span><span class="text-sm font-bold text-[#191F28]">${t}</span></button>${k === 'age' ? '' : `<button onclick="showToast('약관 전문은 출시 전에 붙여요. (화면 예시)')" class="px-2 text-[13px] font-bold text-[#6B7684] underline">보기</button>`}</div>`;
     return ['약관에 동의해 주세요', `
       <button onclick="setAllConsent(${!all})" role="checkbox" aria-checked="${all}" class="w-full p-4 rounded-2xl bg-[#F5F7FA] flex items-center gap-3 text-left"><span class="auth-check ${all ? 'on' : ''}">✓</span><span class="text-base font-black text-[#191F28]">전체 동의</span></button>
-      <div class="px-1 space-y-1">${item('age', '(필수) 만 14세 이상이에요')}${item('terms', '(필수) 이용약관')}${item('privacy', '(필수) 개인정보 수집·이용')}${item('health', '(필수) 건강 관련 정보(키·몸무게·체성분) 수집·이용')}</div>
+      <div class="px-1 space-y-1">${item('age', '(필수) 만 14세 이상이에요')}${item('terms', '(필수) 이용약관')}${item('privacy', '(필수) 개인정보 수집·이용')}${item('health', '(필수) 건강 관련 정보(키·몸무게·체성분) 수집·이용')}${INVITE && state.invitePending ? item('match', `(선택) ${INVITE.from}님과 대결: 닉네임과 이번 주 운동 횟수를 보여 줘요`) : ''}</div>
       <button onclick="agreeAndContinue()" ${all ? '' : 'disabled'} class="w-full py-4 rounded-2xl brand-gradient text-white font-black text-sm ${all ? 'cta-shadow' : 'opacity-45'}">동의하고 계속하기</button>`];
   },
   del: () => ['계정과 기록을 지울까요?', `<p class="text-sm leading-relaxed">운동 기록, 체성분, 프로필이 바로 지워지고 되돌릴 수 없어요.</p><button onclick="restart(); showToast('모두 지웠어요.');" class="w-full py-4 rounded-2xl bg-[#C0123C] text-white text-sm font-black">모두 삭제</button><button onclick="closeSheet()" class="${SOFT}">취소</button>`],
