@@ -609,7 +609,7 @@ function renderOnboardingHeader(step) {
     <header class="px-5 pt-4 pb-2 bg-white sticky top-0 z-20">
       <div class="flex items-center justify-between mb-2.5">
         <button onclick="obPrev()" class="w-8 h-8 rounded-full bg-[#F5F7FA] flex items-center justify-center text-sm font-black text-[#191F28]">←</button>
-        <span class="text-[13px] font-extrabold text-[#8B95A1]">${state.editing ? '내 설정' : step + ' / 15'}</span>
+        <span class="text-[13px] font-extrabold text-[#8B95A1]">${state.editing ? '코치 탭에서 고치기' : step + ' / 15'}</span>
         <div class="w-8"></div>
       </div>
       <div class="w-full h-1.5 bg-[#F2F4F6] rounded-full overflow-hidden">
@@ -2668,6 +2668,26 @@ const MATCH_SHEETS = {
     <button onclick="state.sheet=null; showToast('사진첩에 저장했어요. 프로토타입에서는 저장하는 척만 해요.'); render();" class="${DARK}">사진첩에 저장·공유</button>`]; },
 };
 
+/** 새 탭 이름 (2026-12-10 오너 결정, D129): 앱 이름의 '스팟'(옆에서 잡아 주는 짝) */
+const TOGETHER_TAB = '스팟';
+/** 새 탭: 친구 대결 카드 (2026-12-10 오너 결정. 홈에서는 뺀다) */
+function renderTogether() {
+  return `
+    <div class="px-5 pt-4 pb-28 space-y-4">
+      <h1 class="text-xl font-black text-[#191F28]">${TOGETHER_TAB}</h1>
+      ${renderMatchCard()}
+    </div>`;
+}
+/** 홈에는 대결이 있거나 초대받았을 때만 한 줄. 누르면 새 탭으로 */
+function renderMatchLine() {
+  const m = state.match;
+  let t = '';
+  if (INVITE && state.invitePending && !m) t = `🤝 ${INVITE.from}님이 주간 대결에 초대했어요`;
+  else if (m?.status === 'waiting') t = '🤝 초대한 친구가 가입하기를 기다리고 있어요';
+  else if (m) { const w = weekOf(state.date); t = `🤝 ${m.friend}님과 대결 · 나 ${myCount(w)}/${goalOf(w)}회, ${m.friend} ${friendCount(w, state.date)}/${DEMO_FRIEND.days.length}회`; }
+  return t ? `<button onclick="state.activeTab='together'; render();" class="w-full p-4 rounded-2xl bg-[#F5F7FA] text-left text-[13px] font-black text-[#191F28] flex justify-between gap-2"><span>${t}</span><span class="text-[#FF2E93] shrink-0">보기 ›</span></button>` : '';
+}
+
 // 가입 뒤의 화면: 오늘 운동, 세트 진행, 마무리, 리포트, 내 설정, 아래에서 올라오는 창
 const CTA = 'w-full py-4 rounded-2xl brand-gradient text-white text-sm font-black cta-shadow active:scale-[0.99] transition';
 const DARK = 'w-full py-4 rounded-2xl bg-[#191F28] text-white text-sm font-black';
@@ -2706,7 +2726,7 @@ function renderHome() {
           <div class="text-lg font-black text-[#191F28]">${kday(next)} ${state.time}</div>
           <div class="text-sm font-bold text-[#4E5968]">${day}</div>
         </section>
-        ${renderMatchCard()}
+        ${renderMatchLine()}
         <button onclick="newDay(); render();" class="${CTA}">다음 운동일로 넘어가 보기</button>
         <button onclick="comeBackAfter(21)" class="${SOFT}">3주 쉬고 같은 운동 날로 돌아와 보기</button>
         <p class="text-[13px] text-center text-[#6B7684]">프로토타입용 버튼이에요. 오늘 기록에 맞춰 무게가 바뀌는지 볼 수 있어요.</p>
@@ -2823,7 +2843,7 @@ function renderHome() {
           }).join('')}
         </div>
       </section>
-      ${renderMatchCard()}
+      ${renderMatchLine()}
     </div>`;
 }
 
@@ -2923,7 +2943,7 @@ function renderCardio() {
         <p class="text-[13px] text-[#6B7684]">어지럽거나 가슴이 답답하면 바로 멈추세요. 심박수는 참고용이며 의학적 진단이 아니에요.</p>
       </div>`;
   }
-  const modes = [['free', '자유 유산소', '원하는 기구로 시간만 재요'], ['zone2', 'Zone 2', z ? `심박수 ${z.min_bpm}~${z.max_bpm}, 대화할 수 있는 속도` : '내 설정에서 나이를 다시 알려 주세요'], ['hiit', '인터벌', '뛰기와 걷기를 바꿀 때 5초 전에 알려요']];
+  const modes = [['free', '자유 유산소', '원하는 기구로 시간만 재요'], ['zone2', 'Zone 2', z ? `심박수 ${z.min_bpm}~${z.max_bpm}, 대화할 수 있는 속도` : '코치 탭에서 나이를 다시 알려 주세요'], ['hiit', '인터벌', '뛰기와 걷기를 바꿀 때 5초 전에 알려요']];
   return `
     <div class="px-5 pt-5 pb-10 space-y-5">
       <div class="p-5 rounded-3xl bg-[#191F28] text-white flex items-start gap-3">
@@ -3092,8 +3112,17 @@ function renderSettings() {
     </div>`;
 }
 
+/** 아래 탭 아이콘: 네온 선 그림 (2026-12-10 오너 "그림들 바꾸고 싶다"). 고른 탭은 분홍 네온, 나머지는 회색 선 */
+const TAB_ICONS = {
+  home: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
+  reports: '<path d="M4 20h16"/><path d="M7.5 16.5v-4M12 16.5v-8M16.5 16.5V6"/>',
+  together: '<path d="M10.5 3.1a9 9 0 0 0 0 17.8"/><path d="M13.5 3.1a9 9 0 0 1 0 17.8"/><circle cx="12" cy="12" r="2.4"/>',
+  settings: '<circle cx="12" cy="9.5" r="3.6"/><path d="M8.4 8.6a3.6 3.6 0 0 1 7.2 0h2.6"/><path d="M5 20.5c1.2-3.6 3.9-5.5 7-5.5s5.8 1.9 7 5.5"/>',
+};
+const tabIcon = (id, on) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="${on ? '#FF2E93' : '#8B95A1'}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="${on ? 'filter:drop-shadow(0 0 4px rgba(255,46,147,.85)) drop-shadow(0 0 10px rgba(255,46,147,.45))' : ''}">${TAB_ICONS[id]}</svg>`;
 function renderNav() {
-  return `<nav class="dock grid grid-cols-3">${[['home', '오늘 운동', '🏋️'], ['reports', '리포트', '📊'], ['settings', '내 설정', '⚙️']].map(([id, t, i]) => `<button onclick="state.activeTab='${id}'; render();" aria-current="${state.activeTab === id}" class="flex flex-col items-center ${state.activeTab === id ? 'text-[#191F28]' : 'text-[#6B7684] opacity-70'}"><span class="text-lg leading-tight">${i}</span><span class="text-[13px] font-black">${t}</span></button>`).join('')}</nav>`;
+  // 2026-12-10 오너 결정(D129): 친구 대결은 새 탭 '스팟', 리포트 → 기록, 내 설정 → 코치
+  return `<nav class="dock grid grid-cols-4">${[['home', '오늘 운동'], ['reports', '기록'], ['together', TOGETHER_TAB], ['settings', '코치']].map(([id, t]) => { const on = state.activeTab === id; return `<button onclick="state.activeTab='${id}'; render();" aria-current="${on}" class="flex flex-col items-center gap-0.5 ${on ? 'text-[#191F28]' : 'text-[#6B7684] opacity-70'}">${tabIcon(id, on)}<span class="text-[13px] font-black">${t}</span></button>`; }).join('')}</nav>`;
 }
 
 // ── 아래에서 올라오는 창 ─────────────────────────────────
@@ -3139,7 +3168,7 @@ const SHEETS = {
     <button onclick="closeSheet()" class="${DARK}">다 봤어요</button>`],
   askExclude: () => [`앞으로 ${withJosa(byId(state.swappedOut).name, '을', '를')} 뺄까요?`, `
     <p class="text-sm font-bold text-[#191F28] leading-relaxed">${state.place === '홈짐·소도구' ? '집' : '헬스장'}에 이 기구가 없으면 다음 운동부터 보드에 넣지 않을게요.</p>
-    <p class="text-[13px] font-semibold text-[#6B7684]">내 설정 → 뺀 운동에서 언제든 다시 넣을 수 있어요.</p>
+    <p class="text-[13px] font-semibold text-[#6B7684]">코치 탭 → 뺀 운동에서 언제든 다시 넣을 수 있어요.</p>
     <button onclick="excludeExercise(state.swappedOut)" class="${DARK}">앞으로 빼기</button>
     <button onclick="closeSheet()" class="${SOFT}">오늘만 바꾸기</button>`],
   excluded: () => ['뺀 운동', state.excluded.length ? `
@@ -3216,7 +3245,7 @@ function render() {
   else if (st.screen === 'auth') app.innerHTML = renderAuth() + renderSheet();
   else {
     const finish = { cardio: renderCardio, schedule: renderSchedule, share: renderShare }[st.finishStep];
-    const body = finish ?? (st.cur !== null ? renderSession : { home: renderHome, reports: renderReports, settings: renderSettings }[st.activeTab]);
+    const body = finish ?? (st.cur !== null ? renderSession : { home: renderHome, reports: renderReports, together: renderTogether, settings: renderSettings }[st.activeTab]);
     app.innerHTML = `${renderMainHeader()}<main class="flex-1 bg-white">${body()}</main>${finish || st.cur !== null ? '' : renderNav()}${renderSheet()}`;
   }
   for (const [i, k] of ['height', 'weight', 'time', 'notify'].entries()) {
