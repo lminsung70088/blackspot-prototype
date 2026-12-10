@@ -192,16 +192,16 @@ const COACH_ROSTER = {
 /** 코치마다 다른 대사는 딱 3개 (D53): 고를 때 첫인사(pick), 매일 운동 시작 전(start), 오늘 운동을 다 끝낸 마지막 화면(finish, D87). 나머지 대사는 모두 같다 (D52).
     녹음 파일로 틀 수 있게 이름·부위 같은 바뀌는 말은 넣지 않는다. 원본은 data/coaches.json */
 const COACH_LINES = {
-  noah: {"pick": "반가워요, 전담 코치 노아예요. 혼자 하는 운동이 막막하지 않게, 하나씩 같이 해 봐요.", "start": "와 주셨네요! 몸 먼저 가볍게 풀고 시작해요.", "finish": "오늘 운동 끝! 수고 많으셨어요. 물 꼭 챙겨 드세요."},
+  noah: {"pick": "반가워요, 전담 코치 노아예요. 혼자 하는 운동이 막막하지 않게, 하나씩 같이 해 봐요.", "start": "오셨네요. 몸 먼저 가볍게 풀고 시작해요.", "finish": "오늘 운동 끝났어요. 수고 많으셨어요. 물 꼭 챙겨 드세요."},
   ethan: {"pick": "안녕하세요, 전담 코치 이든이에요. 무게랑 횟수는 제가 챙길 테니, 자세에만 집중해 주세요.", "start": "준비되셨나요? 오늘 할 운동은 보드에 다 정리해 뒀어요.", "finish": "오늘 기록 잘 남겼어요. 다음엔 조금 더 해 볼 수 있을 거예요."},
-  arthur: {"pick": "반가워요, 전담 코치 아서예요. 서두르지 않아도 돼요. 오래 가는 운동을 같이 만들어 봐요.", "start": "오늘도 천천히, 다치지 않게 가 봅시다.", "finish": "오늘도 잘 해내셨어요. 푹 자는 것까지가 운동이에요."},
-  victor: {"pick": "전담 코치 빅터입니다. 계획은 제가 짜 둘게요. 회원님은 나오기만 하시면 돼요.", "start": "오늘 운동, 순서대로 하나씩 끝내 봅시다.", "finish": "오늘 계획 다 끝내셨습니다. 이렇게 쌓이면 몸이 달라집니다."},
-  marcus: {"pick": "반가워요, 전담 코치 마커스예요! 힘든 날도 제가 옆에서 끝까지 같이 갈게요.", "start": "자, 시작해 볼까요! 첫 세트부터 힘차게 가요!", "finish": "끝까지 해내셨어요! 오늘 흘린 땀, 절대 헛되지 않아요."},
-  chloe: {"pick": "안녕하세요, 전담 코치 클로이예요! 즐겁게 운동하는 법, 제가 알려 드릴게요.", "start": "오늘도 만나서 반가워요! 가볍게 시작해 볼까요?", "finish": "오늘도 해냈어요! 든든하게 챙겨 드시고 푹 쉬어요."},
-  mia: {"pick": "반가워요, 전담 코치 미아예요. 오늘 몇 종목 할지만 정해 주세요. 나머지는 제가 맞춰 드릴게요.", "start": "오늘 운동 준비 끝났어요. 원하는 종목부터 눌러 볼까요?", "finish": "오늘 운동 깔끔하게 끝났어요. 기록은 제가 잘 저장해 둘게요."},
-  zoe: {"pick": "반가워요, 전담 코치 조이예요! 같이 땀 흘리면서 신나게 해 봐요!", "start": "오늘 텐션 올려서 가 볼까요? 시작해요!", "finish": "오늘 진짜 잘했어요! 이 기분 그대로 다음에도 만나요!"},
-  clara: {"pick": "반가워요, 전담 코치 클라라예요. 피곤한 날엔 무리하지 않게, 컨디션 좋은 날엔 확실하게 챙겨 드릴게요.", "start": "오늘 컨디션은 어때요? 할 수 있는 만큼만, 같이 해 봐요.", "finish": "오늘도 정말 고생 많으셨어요. 꾸준한 한 걸음이 가장 큰 변화를 만들어요."},
-  diana: {"pick": "반가워요, 전담 코치 다이애나예요. 한 번 시작한 운동, 끝까지 가게 도와 드릴게요.", "start": "오늘도 나왔다는 게 제일 중요해요. 자, 시작해요.", "finish": "오늘 할 일 다 했어요. 잘 먹고 잘 쉬는 것도 잊지 마세요."}
+  arthur: {"pick": "반가워요, 전담 코치 아서예요. 서두르지 않아도 돼요. 오래 할 수 있게 천천히 가요.", "start": "오늘도 천천히, 다치지 않게 가 봅시다.", "finish": "오늘도 잘하셨어요. 푹 자는 것까지가 운동이에요."},
+  victor: {"pick": "전담 코치 빅터입니다. 계획은 제가 짜 둘게요. 회원님은 나오기만 하시면 돼요.", "start": "오늘 운동, 순서대로 하나씩 끝내 봅시다.", "finish": "오늘 계획 다 끝내셨습니다. 다음 운동 때 봅시다."},
+  marcus: {"pick": "반가워요, 전담 코치 마커스예요. 힘든 날에도 끝까지 옆에 있을게요.", "start": "자, 시작합시다. 첫 세트부터 힘 있게 가요.", "finish": "끝까지 하셨네요. 오늘 할 건 다 했어요."},
+  chloe: {"pick": "안녕하세요, 전담 코치 클로이예요. 지루하지 않게 같이 해요.", "start": "오늘도 왔네요. 가볍게 시작해요.", "finish": "오늘 운동 끝이에요. 밥 잘 챙겨 먹고 푹 쉬어요."},
+  mia: {"pick": "반가워요, 전담 코치 미아예요. 오늘 몇 종목 할지만 정해 주세요. 나머지는 제가 맞춰 드릴게요.", "start": "오늘 운동 준비됐어요. 비어 있는 기구부터 눌러요.", "finish": "오늘 운동 끝났어요. 기록은 다 저장해 뒀어요."},
+  zoe: {"pick": "반가워요, 전담 코치 조이예요. 같이 땀 좀 흘려 봐요.", "start": "오늘도 힘내서 가요. 시작해요.", "finish": "오늘 진짜 잘했어요. 다음에 또 봐요."},
+  clara: {"pick": "반가워요, 전담 코치 클라라예요. 피곤한 날엔 가볍게, 컨디션 좋은 날엔 조금 더 해요.", "start": "오늘 컨디션은 어때요? 할 수 있는 만큼만, 같이 해 봐요.", "finish": "오늘도 고생 많으셨어요. 이렇게 꾸준히만 오시면 돼요."},
+  diana: {"pick": "반가워요, 전담 코치 다이애나예요. 시작한 운동, 그만두지 않게 옆에서 챙길게요.", "start": "오늘도 나왔다는 게 제일 중요해요. 자, 시작해요.", "finish": "오늘 할 일 다 했어요. 잘 먹고 잘 쉬는 것도 잊지 마세요."}
 };
 for (const [id, c] of Object.entries(COACH_ROSTER)) Object.assign(c, COACH_LINES[id], { greet: COACH_LINES[id].pick });
 
@@ -210,15 +210,15 @@ const PERSONAS = {
     id: 'pacemaker',
     name: '다정한 페이스메이커',
     badge: '공감 · 부담 완화 (기본)',
-    pushText: (name, part) => `${name}님, 오늘 19시에 ${part} 운동하는 날이에요! 나오실 수 있으시죠? 피곤하면 종목 2개만 하는 짧은 코스로 줄여드릴게요. 못 나오시면 미리 말해 주세요, 그럼 저 혼자 운동할게요!`,
-    restDone: '쉬는 시간 끝났어요! 숨 고르셨으면 다음 세트 가 볼까요?',
-    lastSetBuff: '마지막 세트예요! 10개 채우고, 자세가 괜찮으면 딱 하나만 더 해 봐요!',
-    lastSetHold: '마지막 세트예요! 숨 참지 말고, 끝까지 자세를 지켜 봐요.',
+    pushText: (name, part) => `${name}님, 오늘 19시에 ${part} 운동하는 날이에요. 피곤하면 종목 2개만 하는 짧은 코스로 바꿀 수 있어요.`,
+    restDone: '쉬는 시간 끝났어요. 숨 골랐으면 다음 세트 시작해요.',
+    lastSetBuff: '마지막 세트예요. 10개 채우고, 자세가 괜찮으면 하나 더 해 봐요.',
+    lastSetHold: '마지막 세트예요. 숨 참지 말고, 끝까지 자세를 지켜요.',
     finishEarly: '오늘은 여기까지 할게요. 지금까지 한 운동은 잘 저장해 뒀어요.',
-    hydrate: '방금 종목 정말 잘하셨어요! 물 한 모금 마시고 다음 운동 골라 볼까요?',
-    incMsg: (t) => `방금 여유로우셨네요! 다음 세트는 ${t}로 도전해 볼까요?`,
-    decMsg: (t) => `조금 힘드셨죠? 다음 세트는 ${t}로 가볍게 가 볼게요.`,
-    holdMsg: (t) => `딱 좋은 자극이에요! 같은 ${t}로 한 번 더 깔끔하게 가요.`
+    hydrate: '한 종목 끝났어요. 물 한 모금 마시고 다음 운동을 골라요.',
+    incMsg: (t) => `여유가 있었네요. 다음 세트는 ${t}로 올려요.`,
+    decMsg: (t) => `힘들었죠. 다음 세트는 ${t}로 낮춰요.`,
+    holdMsg: (t) => `좋아요. 같은 ${t}로 한 번 더 해요.`
   }
 };
 
@@ -476,8 +476,8 @@ function renderIntro() {
   const slides = [
     {
       badge: '오늘의 운동 보드',
-      title: '무슨 기구를, 몇 kg으로 할지\n고민은 이제 끝',
-      desc: '오늘 해야 할 기구를 그림 카드로 한눈에 보여드려요. 누가 쓰고 있으면 비어 있는 기구부터 바로 골라 시작하세요.',
+      title: '무슨 기구를 몇 kg으로 할지\n앱이 정해 줘요',
+      desc: '오늘 할 기구를 그림 카드로 보여 줘요. 누가 쓰고 있으면 비어 있는 기구부터 하면 돼요.',
       visual: `
         <div class="grid grid-cols-2 gap-2.5 p-4 rounded-3xl bg-[#F5F7FA] border border-gray-100">
           <div class="p-3 rounded-2xl bg-gray-200/75 opacity-60 grayscale">
@@ -505,8 +505,8 @@ function renderIntro() {
     },
     {
       badge: '전담 AI 트레이너 10명',
-      title: '가기 싫은 날에도,\n내 편인 전담 코치가 챙겨줘요',
-      desc: '목소리가 다른 10명의 전담 코치 중 마음에 드는 목소리를 고르세요. 피곤한 날엔 종목 수를 줄여 짧게라도 출석하게 챙겨 드려요.',
+      title: '가기 싫은 날엔\n짧게라도 하게 챙겨 줘요',
+      desc: '목소리가 다른 코치 10명 중 마음에 드는 한 명을 고르세요. 피곤한 날엔 종목 수를 줄여 짧게라도 하고 갈 수 있어요.',
       visual: `
         <div class="space-y-3 p-4 rounded-3xl bg-[#191F28] text-white">
           <div class="flex items-center justify-center gap-2.5">
@@ -515,8 +515,8 @@ function renderIntro() {
             ${renderCoachPortrait(COACH_ROSTER.mia, 'w-16 h-16 rounded-2xl border-2 border-[#3182F6]')}
           </div>
           <div class="p-3 rounded-2xl bg-white/10 text-left space-y-2">
-            <div class="text-[13px] font-extrabold text-[#FF8A00]">🔔 하루 1회 선제적 출석 코치</div>
-            <p class="text-[13px] font-bold leading-relaxed">"오늘 7시 하체 날이에요! 피곤하면 종목 2개만 하는 짧은 코스로 줄여 둘까요?"</p>
+            <div class="text-[13px] font-extrabold text-[#FF8A00]">🔔 운동하는 날 하루 한 번 알림</div>
+            <p class="text-[13px] font-bold leading-relaxed">"오늘 7시 하체 날이에요. 피곤하면 종목 2개만 하는 짧은 코스로 할까요?"</p>
             <div class="flex gap-1.5 text-[13px] font-black">
               <span class="px-2.5 py-1 rounded-lg bg-[#00C48C] text-white">갈게요</span>
               <span class="px-2.5 py-1 rounded-lg brand-gradient text-white">2개만</span>
@@ -528,8 +528,8 @@ function renderIntro() {
     },
     {
       badge: '기록과 회복',
-      title: '웨이트 · 유산소 · 체성분\n변화를 한눈에 기록해요',
-      desc: '부위별 회복도(%), 체성분 결과지 사진 스캔, 목표별 Zone 2 · 인터벌 유산소 코칭까지 한 번에 끝내세요.',
+      title: '웨이트, 유산소, 체성분을\n한곳에 기록해요',
+      desc: '부위별 회복도(%)를 보고, 체성분 결과지는 사진으로 넣고, 운동 뒤 유산소(Zone 2·인터벌)도 안내받아요.',
       visual: `
         <div class="p-4 rounded-3xl bg-[#F5F7FA] space-y-2.5 border border-gray-100">
           <div class="p-3 rounded-2xl bg-white flex items-center justify-between">
@@ -542,7 +542,7 @@ function renderIntro() {
           <div class="p-3 rounded-2xl bg-white flex items-center justify-between">
             <div class="text-left">
               <div class="text-[13px] font-bold text-[#6B7684]">마무리 유산소 코칭</div>
-              <div class="text-[13px] font-black text-[#191F28] mt-0.5">Zone 2 지방연소 · HIIT 5초 안전 예고</div>
+              <div class="text-[13px] font-black text-[#191F28] mt-0.5">Zone 2 · 인터벌은 속도 바뀌기 5초 전에 알림</div>
             </div>
             <span class="text-lg">🏃</span>
           </div>
@@ -583,7 +583,7 @@ function renderIntro() {
           ${[0, 1, 2].map((i) => `<span class="h-1.5 rounded-full transition-all ${i === state.introPage ? 'w-7 brand-gradient' : 'w-2 bg-gray-200'}"></span>`).join('')}
         </div>
         <button onclick="nextIntro()" class="w-full py-4 rounded-2xl brand-gradient text-white font-black text-sm cta-shadow active:scale-[0.99] transition">
-          ${state.introPage === 2 ? '블랙스팟 시작하기 →' : '다음'}
+          ${state.introPage === 2 ? '블랙스팟 시작하기' : '다음'}
         </button>
         <button onclick="showAuth('login')" class="w-full text-[13px] font-bold text-[#6B7684]">이미 계정이 있어요 · 로그인</button>
       </div>
@@ -666,7 +666,7 @@ function renderOnboarding() {
     return `
       <div class="flex-1 full-h blueprint-grid px-5 py-6 flex flex-col justify-between">
         <div class="flex items-center justify-between">
-          <span class="px-3 py-1 rounded-full bg-[#191F28] text-white text-[13px] font-black tracking-wider">블랙스팟 맞춤 분석</span>
+          <span class="px-3 py-1 rounded-full bg-[#191F28] text-white text-[13px] font-black tracking-wider">플랜 만드는 중</span>
           <span class="text-[13px] font-extrabold text-[#3182F6] animate-pulse">분석 중</span>
         </div>
 
@@ -683,7 +683,7 @@ function renderOnboarding() {
 
             <div class="flex-1 space-y-2">
               <div class="flex items-center justify-between">
-                <span class="text-[13px] font-extrabold text-[#6B7684]">${state.nickname}님 맞춤 설계</span>
+                <span class="text-[13px] font-extrabold text-[#6B7684]">${state.nickname}님 플랜</span>
                 <span id="bp-pct" class="text-xl font-black brand-text-gradient">${state.analysisPct}%</span>
               </div>
               <div class="w-full h-2 bg-[#E5E8EB] rounded-full overflow-hidden">
@@ -728,11 +728,11 @@ function renderOnboarding() {
       <div class="flex-1 full-h bg-white flex flex-col justify-between px-5 pt-6 pb-6">
         <div class="space-y-4">
           <div class="flex items-center justify-between">
-            <span class="px-3 py-1 rounded-full bg-[#E8FFF6] text-[#00A876] text-[13px] font-black">맞춤 플랜 완성</span>
+            <span class="px-3 py-1 rounded-full bg-[#E8FFF6] text-[#00A876] text-[13px] font-black">플랜이 준비됐어요</span>
             <span class="text-[13px] font-bold text-[#8B95A1]">${addWeeksKorean(state.planWeeks)}</span>
           </div>
           <div>
-            <h1 class="text-xl font-black text-[#191F28] leading-snug">${state.planWeeks}주 동안<br/><span class="brand-text-gradient">운동 ${count}번</span>을 함께해요</h1>
+            <h1 class="text-xl font-black text-[#191F28] leading-snug">${state.planWeeks}주 동안<br/><span class="brand-text-gradient">운동 ${count}번</span>을 해요</h1>
             <p class="text-[13px] font-bold text-[#6B7684] mt-1">주 ${state.weeklyFreq}회 × ${state.planWeeks}주. 운동을 마칠 때마다 동그라미가 하나씩 채워져요.</p>
           </div>
           <div class="p-4 rounded-3xl bg-[#F5F7FA] space-y-2">
@@ -747,7 +747,7 @@ function renderOnboarding() {
           <p class="text-[13px] text-[#8B95A1] leading-snug">※ 흔히 보고되는 일반적인 흐름이에요. 식단·수면·체질에 따라 사람마다 다르고, 결과를 약속하는 숫자가 아니에요. (ACSM 저항운동 지침 참고)</p>
         </div>
         <button onclick="obNext()" class="w-full py-4 rounded-2xl brand-gradient text-white font-black text-sm cta-shadow mt-4">
-          ${coach.en}(${coach.ko}) 코치와 주간 분할 정하기 →
+          ${coach.en}(${coach.ko}) 코치와 주간 분할 정하기
         </button>
       </div>
     `;
@@ -762,7 +762,7 @@ function renderOnboarding() {
       <div class="space-y-6 pt-3">
         <div>
           <h1 class="text-2xl font-black text-[#191F28] leading-snug">반가워요!<br/>성별과 나이를 알려주세요</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1.5">초기 무게 기준과 유산소 목표 심박수 계산에 활용돼요. 다른 사람에게는 보이지 않아요.</p>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1.5">처음 무게와 유산소 심박수를 정하는 데 써요. 다른 사람에게는 보이지 않아요.</p>
         </div>
         <div class="space-y-2">
           <div class="text-[13px] font-extrabold text-[#4E5968]">성별</div>
@@ -794,7 +794,7 @@ function renderOnboarding() {
       <div class="space-y-4 pt-2">
         <div>
           <h1 class="text-2xl font-black text-[#191F28] leading-snug">최근 측정한 키와<br/>몸무게를 선택해 주세요</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">현재 몸 상태에 맞는 초기 무게 계산에 활용돼요. 다른 사람에게는 보이지 않아요.</p>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">처음 무게를 정하는 데 써요. 다른 사람에게는 보이지 않아요.</p>
         </div>
 
         <div class="flex justify-center">
@@ -834,10 +834,10 @@ function renderOnboarding() {
     `;
   } else if (s === 3) {
     const goals = [
-      { id: '근육량 증가', sub: '근비대 · 탄탄한 프레임 만들기', icon: '💪' },
-      { id: '다이어트', sub: '체지방 감량 · Zone 2 유산소 병행', icon: '🔥' },
-      { id: '체력 향상', sub: '지치지 않는 지구력 · 인터벌 추천', icon: '⚡' },
-      { id: '탄탄한 몸매', sub: '건강한 습관 · 바디 리컴포지션', icon: '✨' }
+      { id: '근육량 증가', sub: '근육을 키워요', icon: '💪' },
+      { id: '다이어트', sub: '체지방을 줄여요 · 유산소 함께', icon: '🔥' },
+      { id: '체력 향상', sub: '덜 지치는 몸 · 인터벌 유산소', icon: '⚡' },
+      { id: '탄탄한 몸매', sub: '근육은 늘리고 지방은 줄여요', icon: '✨' }
     ];
     content = `
       <div class="space-y-4 pt-2">
@@ -894,7 +894,7 @@ function renderOnboarding() {
         <div>
           <span class="px-2.5 py-1 rounded-full bg-[#F5F7FA] text-[#6B7684] text-[13px] font-black">선택 사항 · 없으면 패스</span>
           <h1 class="text-2xl font-black text-[#191F28] mt-2 leading-snug">체성분 결과지가 있다면<br/>사진으로 올려주세요</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">골격근량과 체지방률을 자동 입력해 더 정밀한 변화 추이를 분석해요.</p>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">골격근량과 체지방률을 자동으로 넣어 변화를 기록해요.</p>
         </div>
 
         <div class="p-6 rounded-3xl bg-[#F5F7FA] border-2 border-dashed border-gray-300 text-center space-y-3">
@@ -921,8 +921,8 @@ function renderOnboarding() {
     content = `
       <div class="space-y-4 pt-2">
         <div>
-          <h1 class="text-2xl font-black text-[#191F28] leading-snug">빠지지 않게 챙겨드릴까요?<br/>알림과 음성 코칭을 설정해요</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">거부하셔도 앱의 모든 기본 기능을 정상 이용할 수 있어요.</p>
+          <h1 class="text-2xl font-black text-[#191F28] leading-snug">운동하는 날 알려 드릴까요?<br/>알림과 음성 코칭을 설정해요</h1>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">꺼도 앱은 똑같이 쓸 수 있어요.</p>
         </div>
 
         <div class="p-4 rounded-3xl bg-[#F5F7FA] space-y-3">
@@ -931,13 +931,13 @@ function renderOnboarding() {
               <span>🔔 BLACKSPOT · 하루 최대 1회</span>
               <span ${state.notifyTiming === 'morning_9am' ? 'data-notify-clock' : ''}>${state.notifyTiming === 'morning_9am' ? state.notifyMorning : '17:30'}</span>
             </div>
-            <p class="text-[13px] font-extrabold text-[#191F28] leading-snug">"오늘 19시 가슴·삼두 날이에요! 피곤하면 종목 2개만 하는 짧은 코스로 줄여 둘까요?"</p>
+            <p class="text-[13px] font-extrabold text-[#191F28] leading-snug">"오늘 19시 가슴·삼두 날이에요. 피곤하면 종목 2개만 하는 짧은 코스로 할까요?"</p>
           </div>
 
           <button onclick="state.pushAllowed=!state.pushAllowed; render();" class="w-full p-4 rounded-2xl flex items-center justify-between transition ${state.pushAllowed ? 'bg-[#00C48C] text-white shadow-sm' : 'bg-white text-[#4E5968] border border-gray-200'}">
             <div class="text-left">
               <div class="text-sm font-black">🔔 푸시 알림</div>
-              <div class="text-[13px] font-semibold opacity-90">하루 1회 출석 케어 & 휴식 종료 알림</div>
+              <div class="text-[13px] font-semibold opacity-90">운동하는 날 하루 한 번, 쉬는 시간 끝</div>
             </div>
             <span class="whitespace-nowrap shrink-0 px-3 py-1 rounded-full text-[13px] font-black ${state.pushAllowed ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'}">
               ${state.pushAllowed ? '켜짐 ✓' : '꺼짐'}
@@ -975,7 +975,7 @@ function renderOnboarding() {
       <div class="space-y-4 pt-2">
         <div>
           <h1 class="text-2xl font-black text-[#191F28] leading-snug">어디서 어떤 장비로<br/>운동하시나요?</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">헬스장·홈짐을 선택해도 푸쉬업·스쿼트 등 맨몸 운동이 기본 포함돼요.</p>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">헬스장이나 홈짐을 골라도 푸쉬업·스쿼트 같은 맨몸 운동은 함께 나와요.</p>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
@@ -1022,8 +1022,8 @@ function renderOnboarding() {
         ` : `
           <div class="p-5 rounded-3xl bg-[#F5F7FA] text-center space-y-2">
             ${exerciseImage('pushup', 72) || '<div class="text-3xl">🤸</div>'}
-            <div class="text-sm font-black text-[#191F28]">장비 없이 맨몸 루틴으로 구성해요</div>
-            <p class="text-[13px] font-semibold text-[#6B7684]">푸쉬업, 제자리 스쿼트, 플랭크 등 층간소음 적은 근력 루틴을 추천해 드려요.</p>
+            <div class="text-sm font-black text-[#191F28]">장비 없이 맨몸 운동으로 짜요</div>
+            <p class="text-[13px] font-semibold text-[#6B7684]">푸쉬업, 제자리 스쿼트, 플랭크처럼 층간소음이 적은 운동으로 짜요.</p>
           </div>
         `}
       </div>
@@ -1034,7 +1034,7 @@ function renderOnboarding() {
       <div class="space-y-6 pt-3">
         <div>
           <h1 class="text-2xl font-black text-[#191F28] leading-snug">무슨 요일에,<br/>한 번에 몇 개 할까요?</h1>
-          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">현실적으로 지킬 수 있는 만큼이 가장 좋은 루틴이에요. 날마다 홈에서 바꿀 수 있어요.</p>
+          <p class="text-[13px] font-semibold text-[#6B7684] mt-1">지킬 수 있는 만큼만 고르세요. 날마다 홈에서 바꿀 수 있어요.</p>
         </div>
 
         <div class="space-y-2.5">
@@ -1065,9 +1065,9 @@ function renderOnboarding() {
   } else if (s === 9) {
     // Standalone first target plan duration page
     const plans = [
-      { w: 6, title: '6주 단기 집중 플랜', sub: '빠르게 운동 습관을 붙이고 싶을 때' },
-      { w: 8, title: '8주 균형 성장 플랜 (추천)', sub: '처음 시작할 때 무리 없는 기간' },
-      { w: 12, title: '12주 확실한 변화 플랜', sub: '눈에 띄는 근력·체형 변화를 원할 때' }
+      { w: 6, title: '6주 플랜', sub: '짧게 습관부터 들이고 싶을 때' },
+      { w: 8, title: '8주 플랜 (추천)', sub: '처음이라면 무리 없는 길이' },
+      { w: 12, title: '12주 플랜', sub: '근력과 몸의 변화를 길게 보고 싶을 때' }
     ];
     content = `
       <div class="space-y-5 pt-3">
@@ -1125,7 +1125,7 @@ function renderOnboarding() {
         <button onclick="state.isBeginnerUnknown=!state.isBeginnerUnknown; if(state.isBeginnerUnknown) beginnerBase(); render();" class="w-full p-4 rounded-2xl border-2 text-left flex items-center justify-between transition ${state.isBeginnerUnknown ? 'border-[#00C48C] bg-[#E8FFF6]' : 'border-transparent bg-[#F5F7FA]'}">
           <div>
             <div class="text-sm font-black text-[#191F28]">🌱 초보자라서 잘 몰라요</div>
-            <div class="text-[13px] font-semibold text-[#6B7684]">체중 기준으로 가볍고 안전하게 자동 시작할게요</div>
+            <div class="text-[13px] font-semibold text-[#6B7684]">몸무게로 가볍게 시작해요</div>
           </div>
           <span class="text-[13px] font-black text-[#00A876]">${state.isBeginnerUnknown ? '선택됨 ✓' : '선택'}</span>
         </button>
@@ -1151,7 +1151,7 @@ function renderOnboarding() {
       </div>
     `;
   } else if (s === 11) {
-    ctaLabel = `${coach.en}(${coach.ko}) 코치로 선택하고 인사받기 →`;
+    ctaLabel = `${coach.en}(${coach.ko}) 코치로 정하기`;
     content = `
       <div class="space-y-3.5 pt-1">
         <div>
@@ -1175,7 +1175,7 @@ function renderOnboarding() {
     `;
   } else if (s === 15) {
     const p = splitPlan(), a = advice(), options = [a.split, ...a.alternatives];
-    ctaLabel = state.editing ? '저장' : '이 분할로 코칭 시작하기';
+    ctaLabel = state.editing ? '저장' : '이대로 시작하기';
     const label = (t, extra = '') => `<div class="flex items-center justify-between"><span class="text-[13px] font-extrabold text-[#4E5968]">${t}</span>${extra}</div>`;
     content = `
       <div class="space-y-5 pt-2">
@@ -1227,13 +1227,13 @@ function renderOnboarding() {
     `;
   } else if (s === 12) {
     if (!state.nickAuto) Object.assign(state, { nickname: randomNickname(), nickAuto: true });
-    ctaLabel = `${coach.en} 코치와 맞춤 플랜 분석하기 →`;
+    ctaLabel = `${coach.en} 코치와 플랜 만들기`;
     content = `
       <div class="flex-1 flex flex-col justify-center space-y-5 py-4">
         <div class="flex flex-col items-center text-center">
           ${renderCoachPortrait(coach, 'w-16 h-16 rounded-full border-2 border-[#FF2E93] shadow-md mb-2')}
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F6] text-[#FF2E93] text-[13px] font-extrabold">
-            전담 코치 ${coach.en}(${coach.ko}) 배정 완료!
+            ${coach.ko} 코치로 정했어요
           </div>
           <h1 class="text-2xl font-black text-[#191F28] mt-3 leading-snug">마지막으로, 코치가 부를<br/>프로필 이름을 정해주세요</h1>
         </div>
@@ -1278,7 +1278,7 @@ function renderOnboarding() {
             </div>
             <div class="space-y-2">
               <button onclick="proceedAfterCoachGreeting()" class="w-full py-4 rounded-2xl brand-gradient text-white text-sm font-black cta-shadow active:scale-[0.99] transition">
-                반가워요, ${coach.en} 코치님! 다음으로 →
+                다음
               </button>
               <button onclick="closeCoachGreeting()" class="w-full py-2 text-[13px] font-bold text-[#6B7684]">
                 다른 트레이너 다시 골라볼게요
@@ -1303,7 +1303,7 @@ function renderOnboarding() {
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button onclick="state.obLocationModal=false; render();" class="py-3 rounded-xl bg-[#F5F7FA] text-[13px] font-bold text-[#6B7684]">취소</button>
-            <button onclick="state.obLocationFound=true; state.obLocationModal=false; render(); showToast('헬스장이 등록되었어요!');" class="py-3 rounded-xl bg-[#191F28] text-white text-[13px] font-black">네, 맞아요</button>
+            <button onclick="state.obLocationFound=true; state.obLocationModal=false; render(); showToast('헬스장을 등록했어요.');" class="py-3 rounded-xl bg-[#191F28] text-white text-[13px] font-black">네, 맞아요</button>
           </div>
         </div>
       </div>
@@ -1342,10 +1342,10 @@ function renderAuth() {
   const last = !signup && state.lastAuth;
   const btn = (p) => `<button onclick="pickAuth('${p}')" class="auth-btn auth-${p}">${AUTH_ICONS[p]}${AUTH_LABEL[p] ? AUTH_LABEL[p](signup) : `${AUTH_NAMES[p]}로 계속하기`}${last === p ? '<span class="auth-last">지난번</span>' : ''}</button>`;
   const head = signup
-    ? `<span class="inline-block px-3 py-1 rounded-full bg-[#FFF0F6] text-[#FF2E93] text-[13px] font-black">맞춤 분석 완료</span>
-       <h1 class="text-2xl font-black text-[#191F28] leading-snug">${state.nickname}님 맞춤 플랜이<br/>준비됐어요</h1>
+    ? `<span class="inline-block px-3 py-1 rounded-full bg-[#FFF0F6] text-[#FF2E93] text-[13px] font-black">플랜 준비 끝</span>
+       <h1 class="text-2xl font-black text-[#191F28] leading-snug">${state.nickname}님 플랜이<br/>준비됐어요</h1>
        <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">가입하면 플랜과 운동 기록이 저장돼요.<br/>휴대폰을 바꿔도 그대로 이어서 할 수 있어요.</p>`
-    : `<h1 class="text-2xl font-black text-[#191F28] leading-snug">다시 오신 걸 환영해요</h1>
+    : `<h1 class="text-2xl font-black text-[#191F28] leading-snug">다시 오셨네요</h1>
        <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">${state.lastAuth ? `지난번에 이 폰에서 <b>${AUTH_NAMES[state.lastAuth]}</b>로 로그인했어요.<br/>다른 방법으로 들어가면 기록이 없는 새 계정이 생길 수 있어요.` : '가입했던 방법으로 로그인해 주세요.'}</p>`;
   return `
     <div class="flex-1 flex flex-col justify-between px-6 pt-6 pb-8 full-h bg-white">
@@ -1640,7 +1640,7 @@ function applyComeback() {
     it.comeback = { factor: f, before: before ?? from };
   }
 }
-const COMEBACK_LINE = '다시 만나서 반가워요! 오랜만이니 오늘은 무리하지 말고 가볍게 시작해 봐요.';
+const COMEBACK_LINE = '오랜만이에요. 오늘은 무게를 조금 낮춰서 시작해요.';
 const lowered = (it) => (it.comeback?.factor ?? 1) < 1;
 /** 프로토타입: 3주 넘게 쉬었다가 같은 운동 날로 돌아온 날을 미리 본다 (D93) */
 function comeBackAfter(days) {
@@ -1663,7 +1663,7 @@ function warmupDone(skip) {
   if (!it.warmup || it.warm || it.log.length) return;
   it.warm = skip ? 'skipped' : 'done';
   if (skip) { state.say = ''; return render(); }
-  state.say = '몸풀기가 끝났어요. 이제 본세트 무게로 맞추고 첫 세트 시작해 볼까요?';
+  state.say = '몸풀기 끝났어요. 본세트 무게로 맞추고 첫 세트 시작해요.';
   state.rest = { end: Date.now() + 60 * 1000, total: 60 };
   render();
 }
@@ -1916,7 +1916,7 @@ function chooseWeekdayDay(w, day) {
 /** 코치 말풍선. 실제 앱에서는 엔진 결과(이유 키)를 AI가 코치 말투로 옮긴다 */
 function splitSay() {
   const a = advice(), p = splitPlan(), n = a.weekly_freq, days = state.weekdays.map((w) => WD_KO[w]).join('·'), name = SPLIT_NAME[a.split], lv = SKILL_NAME[a.skill];
-  const head = `주 ${n}회(${days}) 하시네요! 지금 ${lv} 단계에는 ${name} 방식을 추천해요.`;
+  const head = `주 ${n}회(${days}) 운동하면 지금 ${lv} 단계에는 ${name} 방식을 권해요.`;
   const warn = (p.split === a.split ? a.warnings : p.warnings).map((w) => SPLIT_WARN[w]).join(' ');
   const other = p.split !== a.split ? ` ${SPLIT_NAME[p.split]} 방식도 좋아요. 이걸로 짜 드릴게요.` : '';
   return `${head} ${SPLIT_WHY[a.split]}${other} ${warn}`.trim();
@@ -2102,7 +2102,7 @@ function adjust(k, d) {
   it.now = { ...it.now, [k]: Math.max(k === 'weight_kg' ? e.min_load_kg : by, it.now[k] + by * d) };
   render();
 }
-const OTHER = { hard_cap: '오늘은 여기까지만 올릴게요. 안전하게 가요.', rep_ceiling: '충분히 많이 했어요. 그대로 가요.', rep_floor: '목표는 그대로 갈게요. 숨 충분히 고르고 시작해요.', assist_floor: '보조 없이 해내고 있어요. 그대로 가요.', decrease_reps: '가장 가벼운 무게라 횟수를 조금 줄였어요. 자세에만 집중해 봐요.' };
+const OTHER = { hard_cap: '오늘 올릴 수 있는 만큼 올렸어요. 이 무게로 계속해요.', rep_ceiling: '횟수는 이만하면 충분해요. 그대로 해요.', rep_floor: '목표는 그대로예요. 숨 충분히 고르고 시작해요.', assist_floor: '이미 보조 없이 하고 있어요. 그대로 해요.', decrease_reps: '가장 가벼운 무게라 횟수를 조금 줄였어요. 자세만 신경 써요.' };
 function completeSet(feedback) {
   const it = state.board[state.cur], p = PERSONAS[state.persona], d = recordSet(it, feedback);
   if (!d) {
@@ -2112,7 +2112,7 @@ function completeSet(feedback) {
   }
   // 횟수를 더 못 줄였으면(rep_floor) "줄였어요"라고 하지 않는다 (D87)
   const t = load(it.ex, d.next), code = d.reason_codes.includes('rep_floor') ? 'rep_floor' : d.reason_codes[0];
-  state.say = OTHER[code] ?? { increase_light: p.incMsg, increase_reps: (x) => `방금 여유로우셨네요! 무게 한 칸이 커서 횟수부터 늘려 ${x}로 가 볼게요.`, decrease_hard: p.decMsg, hold_target: p.holdMsg }[code](t);
+  state.say = OTHER[code] ?? { increase_light: p.incMsg, increase_reps: (x) => `여유가 있었네요. 무게 한 칸이 커서 횟수부터 늘려 ${x}로 해요.`, decrease_hard: p.decMsg, hold_target: p.holdMsg }[code](t);
   if (it.log.length === it.sets - 1) state.say += ` ${it.ex.load_mode === 'timed' ? p.lastSetHold : p.lastSetBuff.replace('10개', `${d.next.reps}개`)}`;
   state.rest = { end: Date.now() + d.rest_sec * 1000, total: d.rest_sec };
   render();
@@ -2189,7 +2189,7 @@ function tick() {
     const left = Math.ceil((state.rest.end - Date.now()) / 1000), el = document.getElementById('rest-timer-val');
     if (left <= 0) {
       const p = PERSONAS[state.persona];
-      state.rest = null; speakCoach(p.restDone); showToast(state.earphoneConnected ? `🎧 ${p.restDone}` : '📳 휴식 끝! 다음 세트를 시작하세요.');
+      state.rest = null; speakCoach(p.restDone); showToast(state.earphoneConnected ? `🎧 ${p.restDone}` : '📳 쉬는 시간 끝. 다음 세트를 시작하세요.');
       return render();
     }
     if (el) { el.textContent = mmss(left); document.getElementById('rest-timer-bar').style.width = `${(left / state.rest.total) * 100}%`; }
@@ -2197,7 +2197,7 @@ function tick() {
   const r = state.cardio.run, big = document.getElementById('cardio-timer-val');
   if (!r) return;
   const t = (Date.now() - r.start) / 1000;
-  if (t >= r.total) { state.cardio.did = true; speakCoach('유산소까지 끝내셨어요. 고생 많으셨어요!'); showToast('유산소까지 끝냈어요!'); return endCardio(); }
+  if (t >= r.total) { state.cardio.did = true; speakCoach('유산소까지 끝났어요. 고생 많으셨어요.'); showToast('유산소까지 끝났어요.'); return endCardio(); }
   if (!r.line) { if (big) big.textContent = mmss(Math.ceil(r.total - t)); return; }
   while (r.said < r.line.events.length && r.line.events[r.said].at_sec <= t) {
     const e = r.line.events[r.said]; r.said += 1;
@@ -2483,7 +2483,7 @@ function renderHome() {
         </div>
         ${open ? '' : `
           <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white">
-            <p class="text-sm font-black text-[#191F28] leading-snug">오늘은 ${say}${josa(say, '을', '를')} 하기로 한 날입니다${state.todayDay ? ' (오늘만 바꿈)' : ''}</p>
+            <p class="text-sm font-black text-[#191F28] leading-snug">오늘은 ${say} 하는 날이에요${state.todayDay ? ' (오늘만 바꿈)' : ''}</p>
             <button onclick="toggleTodayList()" aria-expanded="${state.openToday}" class="px-3 rounded-xl bg-[#191F28] text-white text-[13px] font-black shrink-0">${state.openToday ? '닫기' : '변경하기'}</button>
           </div>
           ${state.openToday ? `
@@ -2518,13 +2518,13 @@ function renderHome() {
       ${codes.includes('beginner_heavy_held') && !state.noticeClosed.held ? `
         <section class="p-4 rounded-3xl bg-[#E8FFF6] space-y-2">
           <div class="flex items-start gap-3">${renderCoachPortrait(coach, 'w-10 h-10 rounded-xl')}
-            <p class="text-sm font-bold text-[#191F28] leading-relaxed">처음 4주는 다칠까 봐 ${heldNames}은 빼고 해요. 자세가 익숙해지는 5주차부터 넣어 드릴게요.</p></div>
+            <p class="text-sm font-bold text-[#191F28] leading-relaxed">처음 4주는 다칠까 봐 ${heldNames}은 빼고 해요. 자세가 익숙해지는 5주차부터 넣어요.</p></div>
           <div class="flex items-center justify-between"><span class="text-[13px] font-extrabold text-[#00785A]">지금 ${planWeek()}주차</span><button onclick="closeNotice('held')" class="px-3 rounded-xl bg-white text-[13px] font-black text-[#191F28]">알겠어요</button></div>
         </section>` : ''}
       ${codes.includes('beginner_heavy_unlocked') && !state.noticeClosed.unlocked ? `
         <section class="p-4 rounded-3xl bg-[#FFF5F9] space-y-2">
           <div class="flex items-start gap-3">${renderCoachPortrait(coach, 'w-10 h-10 rounded-xl')}
-            <p class="text-sm font-bold text-[#191F28] leading-relaxed">5주 동안 잘 버텼어요! 이제 바벨 운동도 시작해요. 처음엔 가벼운 무게로 해요.</p></div>
+            <p class="text-sm font-bold text-[#191F28] leading-relaxed">5주가 지났어요. 오늘부터 바벨 운동도 넣어요. 처음엔 가벼운 무게로 해요.</p></div>
           <div class="text-right"><button onclick="closeNotice('unlocked')" class="px-3 rounded-xl bg-white text-[13px] font-black text-[#191F28]">좋아요</button></div>
         </section>` : ''}
       ${guide && state.board.length && !open ? `
@@ -2625,7 +2625,7 @@ function renderSession() {
           <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden"><div id="rest-timer-bar" class="h-full brand-gradient rounded-full" style="width:100%"></div></div>
         </section>` : ''}
       <section class="p-4 rounded-3xl bg-white border-2 border-[#191F28] space-y-4">
-        <div class="flex items-center justify-between text-sm font-black"><span>${n} / ${it.sets} 세트</span>${last ? '<span class="text-[#D6246E]">마지막 세트!</span>' : ''}</div>
+        <div class="flex items-center justify-between text-sm font-black"><span>${n} / ${it.sets} 세트</span>${last ? '<span class="text-[#D6246E]">마지막 세트</span>' : ''}</div>
         <div class="text-[13px] font-bold text-[#00785A]">${lastLine}</div>
         ${guide ? '' : `<div class="space-y-1 text-[13px] font-bold">${it.log.map((s, i) => `<div class="flex justify-between px-3 py-2 rounded-xl bg-[#E8FFF6]"><span>${i + 1}세트</span><span>${load(e, s)}</span><span>RPE ${s.rpe}</span></div>`).join('')}</div>`}
         <button onclick="addSet()" class="w-full py-2.5 rounded-xl bg-[#F5F7FA] text-[13px] font-black text-[#4E5968]">+ 세트 추가</button>
@@ -2671,7 +2671,7 @@ function renderCardio() {
     <div class="px-5 pt-5 pb-10 space-y-5">
       <div class="p-5 rounded-3xl bg-[#191F28] text-white flex items-start gap-3">
         ${renderCoachPortrait(coach, 'w-12 h-12 rounded-2xl')}
-        <p class="text-sm font-bold leading-relaxed">"${state.early ? '오늘 웨이트는 여기까지예요.' : '웨이트를 모두 마쳤어요!'} 마무리 유산소도 하고 가실까요?"</p>
+        <p class="text-sm font-bold leading-relaxed">"${state.early ? '오늘 웨이트는 여기까지예요.' : '웨이트를 모두 마쳤어요'} 마무리 유산소도 하고 가실까요?"</p>
       </div>
       ${!c.want ? `<button onclick="state.cardio.want=true; render();" class="${CTA}">네, 할게요</button><button onclick="openSchedule()" class="${SOFT}">오늘은 여기까지 할게요</button>` : `
         <div class="space-y-2">
@@ -2726,12 +2726,12 @@ function renderShare() {
     <div class="px-5 pt-6 pb-10 space-y-5">
       <div class="p-6 rounded-[32px] brand-gradient text-white space-y-5">
         <div class="flex items-center justify-between text-[13px] font-black"><span>BLACKSPOT 오운완</span><span>${l.date.replaceAll('-', '.')}</span></div>
-        <div><h1 class="text-2xl font-black">${state.nickname}님<br/>운동 완료!</h1></div>
+        <div><h1 class="text-2xl font-black">${state.nickname}님<br/>오늘 운동 끝</h1></div>
         <div class="grid grid-cols-3 gap-2 text-center">
           ${[[DAY[l.day], '부위'], [`${l.exercises}종목`, `${l.sets}세트`], [l.volume ? `${Math.round(l.volume).toLocaleString()}kg` : '맨몸', '들어 올린 무게']].map(([a, b]) => `<div class="py-3 rounded-2xl bg-black/25"><div class="text-base font-black">${a}</div><div class="text-[13px] font-bold">${b}</div></div>`).join('')}
         </div>
         <p class="text-sm font-bold leading-relaxed">${coach.ko} 코치: ${state.early ? PERSONAS[state.persona].finishEarly : coach.finish}</p>
-        <p class="text-sm font-bold leading-relaxed">${kday(next)}, ${DAY[todayKey()]} 운동에서 만나요!</p>
+        <p class="text-sm font-bold leading-relaxed">${kday(next)}, ${DAY[todayKey()]} 운동에서 만나요</p>
       </div>
       <button onclick="finishAll()" class="${DARK}">회복도 보러 가기</button>
     </div>`;
