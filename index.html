@@ -998,13 +998,6 @@ function renderOnboarding() {
 
         ${state.place === '헬스장' ? `
           <div class="space-y-3">
-            <div class="p-3.5 rounded-2xl bg-[#F5F7FA] flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-[13px] font-bold text-[#6B7684]">내 헬스장 (선택)</div>
-                <div class="text-[13px] font-black text-[#191F28] truncate">${state.obLocationFound ? state.gymName : '일반 헬스장 기준으로 준비했어요'}</div>
-              </div>
-              <button onclick="state.obLocationModal=true; render();" class="px-3 py-2 rounded-xl bg-white text-[13px] font-black text-[#3182F6] shadow-xs shrink-0">📍 위치로 찾기</button>
-            </div>
             <div class="p-3.5 rounded-2xl bg-[#F5F7FA] space-y-1">
               <div class="text-[13px] font-black text-[#191F28]">헬스장 기구는 고르지 않아도 돼요</div>
               <p class="text-[13px] font-semibold text-[#6B7684]">머신·케이블·바벨·덤벨·스미스머신이 다 있다고 보고 짜요. 없는 기구가 나오면 보드에서 🔄 교체로 바꾸고, 앞으로 뺄 수도 있어요.</p>
@@ -1288,6 +1281,8 @@ function renderOnboarding() {
     `;
   }
 
+  // D131. 7단계에서 헬스장을 고르면 바로 다음 페이지에서 다니는 헬스장을 묻는다 (건너뛰기 있음)
+  if (s === 7 && state.obGymPage) { content = renderGymSignup(); ctaLabel = state.gymPick ? '이 헬스장으로 할게요' : '건너뛰기'; }
   return `
     ${renderOnboardingHeader(s)}
     <main class="flex-1 px-5 pb-28 flex flex-col overflow-y-auto no-scrollbar">
@@ -1332,25 +1327,6 @@ function renderOnboarding() {
       </div>
     ` : ''}
 
-    ${state.obLocationModal ? `
-      <div class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-5">
-        <div class="w-full max-w-[340px] rounded-3xl bg-white p-5 space-y-4 shadow-2xl">
-          <div class="text-center space-y-1.5">
-            <div class="text-3xl">📍</div>
-            <div class="text-base font-black text-[#191F28]">주변 헬스장을 찾았어요</div>
-            <p class="text-[13px] text-[#6B7684]">화면 예시예요</p>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-[#F5F7FA] text-center">
-            <div class="text-sm font-black text-[#191F28]">짐박스피트니스 구로디지털단지점</div>
-            <div class="text-[13px] text-[#6B7684] mt-0.5">서울 구로구 디지털로 300</div>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="state.obLocationModal=false; render();" class="py-3 rounded-xl bg-[#F5F7FA] text-[13px] font-bold text-[#6B7684]">취소</button>
-            <button onclick="state.obLocationFound=true; state.obLocationModal=false; render(); showToast('헬스장을 등록했어요.');" class="py-3 rounded-xl bg-[#191F28] text-white text-[13px] font-black">네, 맞아요</button>
-          </div>
-        </div>
-      </div>
-    ` : ''}
   `;
 }
 
@@ -1522,10 +1498,10 @@ const GYM_EQUIPMENT_LIST = [['machine', '머신', '⚙️'], ['cable', '케이�
 
 // ── 상태 ─────────────────────────────────────────────
 const state = {
-  screen: 'splash', introPage: 0, obStep: 1, obCoachGreetingVisible: false, obLocationModal: false, obLocationFound: false, needsWheelCenter: false, analysisPct: 0,
+  screen: 'splash', introPage: 0, obStep: 1, obCoachGreetingVisible: false, needsWheelCenter: false, analysisPct: 0,
   gender: '남성', age: 34, heightCm: 177, weightKg: 74, goal: '근육량 증가', targetWeightKg: 74, focusParts: ['가슴'], bodyCompUploaded: false,
   pushAllowed: true, voiceAllowed: true, earphoneConnected: true, aiDataConsent: false, notifyTiming: 'before_90m', notifyMorning: '09:00',
-  place: '헬스장', gymName: '짐박스피트니스 구로디지털단지점', homeEquip: ['dumbbell'], owned: { dumbbell: [], kettlebell: [] },
+  place: '헬스장', homeEquip: ['dumbbell'], owned: { dumbbell: [], kettlebell: [] },
   weeklyFreq: 3, weekdays: ['mon', 'wed', 'fri'], experience: 'under_1y', splitPick: null, dayOverride: {}, count: 5, defaultCount: 5, planWeeks: 8, base10RM: { chest: 40, back: 45, leg: 70 }, baseRef: { chest: 'hp_05', leg: 'kd_04' }, isBeginnerUnknown: false, homeBase: { chest: 8, back: 10, leg: 12 }, baseSkip: { chest: false, back: false, leg: false },
   coachId: 'clara', persona: 'pacemaker', nickname: '꾸준한수달', uiMode: 'guide',
   authProvider: null, authEmail: '', authMode: 'signup', authView: 'choose', authPick: null, authBusy: null, authError: '', authForm: { email: '', pw: '', pw2: '', phone: '', code: '' }, lastAuth: null, consent: { age: false, terms: false, privacy: false, health: false },
@@ -1861,6 +1837,9 @@ function endEdit() {
 function obNext() {
   if (state.obStep === 4 && state.focusParts.length === 0) return showToast('부위를 하나 이상 골라 주세요.');
   if (state.editing) return endEdit();
+  // D131. 헬스장을 골랐으면 다음 페이지에서 다니는 헬스장을 묻는다
+  if (state.obStep === 7 && state.place === '헬스장' && !state.obGymPage) { Object.assign(state, { obGymPage: true, gymPick: state.gym, gymQuery: '', gymNearby: false, gymPerm: false, gymCustomOpen: false }); return render(); }
+  if (state.obStep === 7 && state.obGymPage) state.gym = state.gymPick;
   if (state.obStep === 11 && !state.obCoachGreetingVisible) {
     state.obCoachGreetingVisible = true;
     playCoachGreeting(getSelectedCoach());
@@ -1871,7 +1850,7 @@ function obNext() {
 }
 function goStep(n) {
   clearInterval(analysisTimer);
-  Object.assign(state, { screen: 'onboarding', obStep: n, obCoachGreetingVisible: false, obLocationModal: false, sheet: null, needsWheelCenter: n === 2 });
+  Object.assign(state, { screen: 'onboarding', obStep: n, obCoachGreetingVisible: false, obGymPage: false, sheet: null, needsWheelCenter: n === 2 });
   if (n === 13) startAnalysis();
   render();
 }
@@ -1879,6 +1858,7 @@ function proceedAfterCoachGreeting() { goStep(12); }
 function closeCoachGreeting() { state.obCoachGreetingVisible = false; render(); }
 function obPrev() {
   if (state.editing) return endEdit();
+  if (state.obGymPage) { state.obGymPage = false; return render(); }
   if (state.obStep > 1) goStep(state.obStep - 1);
   else { state.screen = 'intro'; state.introPage = 2; render(); }
 }
@@ -2414,7 +2394,7 @@ function jump(v) {
   clearInterval(analysisTimer);
   state.editing = false;
   try { speechSynthesis.cancel(); } catch { /* 음성 없음 */ }
-  Object.assign(state, { sheet: null, obCoachGreetingVisible: false, obLocationModal: false });
+  Object.assign(state, { sheet: null, obCoachGreetingVisible: false });
   if (kind === 'splash') return showSplash();
   if (kind === 'intro') { state.screen = 'intro'; state.introPage = Number(n); return render(); }
   if (kind === 'step') return goStep(Number(n));
@@ -2839,6 +2819,7 @@ function renderTogether() {
     <div class="px-5 pt-4 pb-28 space-y-4">
       <h1 class="text-xl font-black text-[#191F28]">${TOGETHER_TAB}</h1>
       ${renderMatchCard()}
+      ${renderGymSpotCard()}
     </div>`;
 }
 /** 홈에는 스팟에 있거나 초대받았을 때만 한 줄. 누르면 스팟 탭으로 */
@@ -2873,6 +2854,144 @@ function spotPush(text, guide, synced = state.date) {
   const first = text.split('. ')[0];
   return guide ? `${text} ${add.split('. ')[0]}${add.includes('. ') ? '.' : ''}` : `${first}. ${add}`;
 }
+
+// ── 다니는 헬스장과 헬스장 스팟 (D131, 2026-12-10 오너 결정) ─────────────
+// 가입 7단계에서 헬스장을 고르면 바로 다음에 "다니는 헬스장" 페이지(건너뛰기 있음). 스팟 탭·코치 탭에서도 고르고 바꾼다.
+// 고르는 법: 이름 검색, 또는 `내 주변 헬스장 찾기`를 누를 때만 위치 권한을 묻고 근처 목록(카카오 장소 검색, 아파트·학교·호텔 헬스장 포함).
+// 위치는 목록을 찾는 데 한 번만 쓰고 저장하지 않는다. 같은 헬스장은 장소 고유 번호로 묶는다. 기구 목록은 묻지 않는다(D48).
+// 헬스장 스팟: 닉네임 없이 숫자만. 같은 헬스장 회원이 5명 미만이면 같은 구 합계, 5명이 되면 그 헬스장 숫자판이 열린다.
+// "지금 운동 중" 같은 실시간 숫자는 없다. 지도에 없는 곳은 이름만 저장하고 숫자판은 없다. 홈짐·맨몸 판과 광고·제휴는 출시 때 없다.
+// 프로토타입: 장소와 회원 수는 예시다. 실제 앱은 카카오 장소 검색과 서버가 센 숫자를 쓴다.
+
+const GYM_OPEN_AT = 5;
+/** 예시 장소 (지어낸 이름). members: 이 헬스장을 고른 BLACKSPOT 회원 수 */
+const DEMO_GYMS = [
+  { id: 'p1001', name: '블루아이언 피트니스 구로디지털점', addr: '서울 구로구 디지털로 300', gu: '서울 구로구', km: 0.3, members: 23 },
+  { id: 'p1002', name: '24시 바디웍스 구로점', addr: '서울 구로구 구로동로 120', gu: '서울 구로구', km: 0.6, members: 3 },
+  { id: 'p1003', name: '래미안 커뮤니티센터 피트니스', addr: '서울 구로구 경인로 55 (아파트 단지 안)', gu: '서울 구로구', km: 0.9, members: 6 },
+  { id: 'p1004', name: '라온호텔 피트니스센터', addr: '서울 구로구 디지털로 26길 5', gu: '서울 구로구', km: 1.2, members: 1 },
+  { id: 'p1005', name: '구로중학교 체력단련실', addr: '서울 구로구 새말로 70', gu: '서울 구로구', km: 1.6, members: 0 },
+  { id: 'p1006', name: '스트롱하우스 짐 가산점', addr: '서울 금천구 가산디지털1로 10', gu: '서울 금천구', km: 2.1, members: 11 },
+];
+const GU_MEMBERS = { '서울 구로구': 61, '서울 금천구': 28 };
+
+state.gym = null; // { id, name, addr, gu } 또는 직접 적은 곳 { custom: true, name }
+state.obGymPage = false;
+Object.assign(state, { gymPick: null, gymQuery: '', gymNearby: false, gymPerm: false, gymCustomOpen: false });
+
+function gymResults() {
+  const q = state.gymQuery.trim();
+  if (q.length >= 2) return DEMO_GYMS.filter((g) => `${g.name} ${g.addr}`.includes(q));
+  return state.gymNearby ? [...DEMO_GYMS].sort((a, b) => a.km - b.km) : [];
+}
+/** 검색은 글자마다가 아니라 검색 버튼이나 엔터에서만 (호출 수 아끼기) */
+function gymSearch() { state.gymQuery = document.getElementById('gym-q')?.value ?? ''; state.gymCustomOpen = false; render(); }
+/** 버튼을 누를 때만 위치 권한을 묻는다. 프로토타입은 휴대폰 권한 창을 흉내 낸다 */
+function gymAskLocation() { if (state.gymNearby) return; state.gymPerm = true; render(); }
+function gymPermAnswer(ok) {
+  state.gymPerm = false; state.gymNearby = ok; state.gymQuery = '';
+  if (!ok) showToast('괜찮아요. 헬스장 이름으로 검색해서 고를 수 있어요.');
+  render();
+}
+function gymChoose(id) { state.gymPick = DEMO_GYMS.find((g) => g.id === id); state.gymCustomOpen = false; render(); }
+function gymCustom() {
+  const v = (document.getElementById('gym-custom')?.value ?? '').trim().slice(0, 30);
+  if (v.length < 2) return showToast('헬스장 이름을 두 글자 이상 적어 주세요.');
+  state.gymPick = { custom: true, name: v };
+  render();
+}
+function gymSave() {
+  state.gym = state.gymPick;
+  state.sheet = null;
+  showToast(state.gym ? `${state.gym.name}로 정했어요.` : '헬스장을 지웠어요.');
+  render();
+}
+function openGymPicker() { Object.assign(state, { gymPick: state.gym, gymQuery: '', gymNearby: false, gymCustomOpen: false }); openSheet('gymPick'); }
+
+function renderGymPicker() {
+  const list = gymResults(), pick = state.gymPick;
+  const item = (g) => {
+    const on = pick && !pick.custom && pick.id === g.id;
+    return `<button onclick="gymChoose('${g.id}')" aria-pressed="${!!on}" class="w-full p-3.5 rounded-2xl text-left border-2 ${on ? 'border-[#FF2E93] bg-[#FFF5F9]' : 'border-transparent bg-[#F5F7FA]'}">
+      <span class="block text-sm font-black ${on ? 'text-[#FF2E93]' : 'text-[#191F28]'}">${g.name}</span>
+      <span class="block text-[13px] font-semibold text-[#6B7684] mt-0.5">${g.addr}${state.gymNearby && state.gymQuery.trim().length < 2 ? ` · ${g.km}km` : ''}</span></button>`;
+  };
+  return `
+    <div class="flex gap-2">
+      <input id="gym-q" type="search" value="${state.gymQuery.replace(/"/g, '&quot;')}" onkeydown="if(event.key==='Enter') gymSearch()" aria-label="헬스장 이름이나 주소" placeholder="헬스장 이름, 주소로 검색" class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-[#F5F7FA] text-sm font-bold text-[#191F28]" />
+      <button onclick="gymSearch()" class="px-4 rounded-2xl bg-[#191F28] text-white text-[13px] font-black shrink-0">검색</button>
+    </div>
+    ${state.gymNearby ? '' : `<button onclick="gymAskLocation()" class="w-full py-3 rounded-2xl bg-[#F5F7FA] text-[13px] font-black text-[#3182F6]">📍 내 주변 헬스장 찾기</button>`}
+    ${state.gymPerm ? `
+      <div class="p-4 rounded-2xl bg-[#191F28] text-white space-y-3" role="dialog" aria-label="위치 권한">
+        <p class="text-sm font-bold leading-relaxed">BLACKSPOT이 이 기기의 위치에 접근하도록 허용할까요?</p>
+        <p class="text-[13px] text-[#B0B8C1]">휴대폰이 묻는 창이에요. 위치는 근처 헬스장 목록을 찾는 데 한 번만 쓰고 저장하지 않아요.</p>
+        <div class="grid grid-cols-2 gap-2"><button onclick="gymPermAnswer(false)" class="py-2.5 rounded-xl bg-white/10 text-[13px] font-black">허용 안 함</button><button onclick="gymPermAnswer(true)" class="py-2.5 rounded-xl bg-white text-[#191F28] text-[13px] font-black">앱 사용 중에만 허용</button></div>
+      </div>` : ''}
+    ${list.length ? `<div class="space-y-2">${state.gymNearby && state.gymQuery.trim().length < 2 ? '<div class="text-[13px] font-extrabold text-[#4E5968]">근처 헬스장</div>' : ''}${list.map(item).join('')}</div>`
+      : state.gymQuery.trim().length >= 2 ? '<p class="text-[13px] font-semibold text-[#6B7684]">찾는 곳이 없어요. 다른 이름으로 검색하거나 아래에서 이름을 적어 주세요.</p>' : ''}
+    ${pick?.custom ? `<div class="p-3.5 rounded-2xl border-2 border-[#FF2E93] bg-[#FFF5F9]"><span class="block text-sm font-black text-[#FF2E93]">${pick.name}</span><span class="block text-[13px] font-semibold text-[#6B7684] mt-0.5">직접 적은 곳은 같은 헬스장 회원을 묶을 수 없어서 숫자판이 열리지 않아요.</span></div>` : ''}
+    ${state.gymCustomOpen ? `
+      <div class="flex gap-2">
+        <input id="gym-custom" type="text" maxlength="30" aria-label="헬스장 이름" placeholder="예: OO부대 체력단련장" class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-[#F5F7FA] text-sm font-bold text-[#191F28]" />
+        <button onclick="gymCustom()" class="px-4 rounded-2xl bg-[#191F28] text-white text-[13px] font-black shrink-0">저장</button>
+      </div>` : `<button onclick="state.gymCustomOpen=true; render();" class="w-full text-[13px] font-extrabold text-[#8B95A1] underline">목록에 없어요 · 이름 적기</button>`}`;
+}
+/** 가입 7단계 다음 페이지 */
+function renderGymSignup() {
+  return `
+    <div class="space-y-4 pt-2">
+      <div>
+        <h1 class="text-2xl font-black text-[#191F28] leading-snug">다니는 헬스장은<br/>어디인가요?</h1>
+        <p class="text-[13px] font-semibold text-[#6B7684] mt-1">같은 헬스장 회원들의 출석 숫자를 스팟 탭에서 볼 수 있어요. 닉네임은 보이지 않아요. 아파트·학교·호텔 헬스장도 돼요.</p>
+      </div>
+      ${renderGymPicker()}
+    </div>`;
+}
+
+// ── 스팟 탭의 헬스장 스팟 ──
+/** 예시 숫자: 회원 수로 오늘·이번 주 출석을 지어낸다. 실제 앱은 서버가 2종목 이상 마친 날로 센다(D128 기준) */
+function gymNumbers(members) {
+  const w = weekOf(state.date), mine = myDays(w, state.date).length, didToday = myDays(w, state.date).includes(state.date) ? 1 : 0;
+  const days = Math.round((new Date(state.date) - new Date(w)) / 864e5) + 1;
+  return { today: Math.round(members * 0.35) + didToday, week: Math.round(members * 0.45 * days) + mine, mine };
+}
+function renderGymSpotCard() {
+  if (state.place !== '헬스장' && !state.gym) return '';
+  const g = state.gym;
+  const box = (inner) => `<section class="p-5 rounded-3xl space-y-4" style="background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.1)" aria-label="헬스장 스팟">${inner}</section>`;
+  const cap = `<div class="text-[13px] font-black" style="color:${SPOT_MINT};letter-spacing:.08em">GYM SPOT</div>`;
+  const change = `<button onclick="openGymPicker()" class="text-[13px] font-extrabold text-[#8B95A1] underline shrink-0">바꾸기</button>`;
+  if (!g) return box(`<div class="space-y-1">${cap}<h2 class="text-lg font-black text-[#191F28]">헬스장 스팟</h2>
+      <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">같은 헬스장 회원들의 출석 숫자만 봐요. 닉네임은 보이지 않아요.</p></div>
+    <div class="grid">${btn('openGymPicker()', '헬스장 스팟 들어가기', true)}</div>`);
+  const head = `<div class="flex items-start justify-between gap-2"><div class="space-y-1 min-w-0">${cap}<h2 class="text-lg font-black text-[#191F28] leading-snug">${g.name}</h2>${g.addr ? `<p class="text-[13px] font-semibold text-[#6B7684]">${g.addr}</p>` : ''}</div>${change}</div>`;
+  if (g.custom) return box(`${head}<p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">직접 적은 곳은 같은 헬스장 회원을 묶을 수 없어서 숫자판이 열리지 않아요. 목록에서 찾으면 바꿀 수 있어요.</p>`);
+  const members = g.members + 1; // 나 포함
+  const big = (n, label) => `<div class="text-center py-3 rounded-2xl" style="background:rgba(255,255,255,.05)"><div class="text-2xl font-black" style="color:#F2F6FA">${n}</div><div class="text-[13px] font-bold text-[#8B95A1]">${label}</div></div>`;
+  if (members < GYM_OPEN_AT) {
+    const n = gymNumbers(GU_MEMBERS[g.gu] ?? 20);
+    return box(`${head}
+      <p class="text-sm font-black text-[#191F28]">${g.gu} 헬스장에서 오늘 ${n.today}명이 운동했어요</p>
+      <div class="grid grid-cols-2 gap-2">${big(`${n.week}회`, '이번 주 구 전체 출석')}${big(`${n.mine}회`, '내 몫')}</div>
+      <div class="space-y-1.5"><div class="flex justify-between text-[13px] font-black text-[#191F28]"><span>이 헬스장 회원</span><span>${members}/${GYM_OPEN_AT}명</span></div>
+        <div class="h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,.08)"><div class="h-full" style="width:${(members / GYM_OPEN_AT) * 100}%;background:${SPOT_MINT};box-shadow:0 0 6px ${SPOT_MINT}"></div></div>
+        <p class="text-[13px] font-semibold text-[#6B7684]">같은 헬스장 회원이 ${GYM_OPEN_AT}명이 되면 이 헬스장 숫자판이 열려요. 그 전에는 몇 명만으로 누가 했는지 짐작할 수 있어서 구 합계를 보여 드려요.</p></div>`);
+  }
+  const n = gymNumbers(members);
+  return box(`${head}
+    <p class="text-sm font-black text-[#191F28]">오늘 이 헬스장에서 ${n.today}명이 운동했어요</p>
+    <div class="grid grid-cols-2 gap-2">${big(`${n.week}회`, '이번 주 헬스장 출석')}${big(`${n.mine}회`, '내 몫')}</div>
+    <p class="text-[13px] font-semibold text-[#6B7684]">이 헬스장을 고른 회원 ${members}명의 숫자만 모았어요. 누가 했는지는 보이지 않아요.</p>`);
+}
+
+const GYM_SHEETS = {
+  gymPick: () => ['다니는 헬스장', `
+    <p class="text-[13px] font-semibold text-[#6B7684]">같은 헬스장 회원들의 출석 숫자만 봐요. 닉네임은 보이지 않아요.</p>
+    ${renderGymPicker()}
+    <button onclick="gymSave()" ${state.gymPick ? '' : 'disabled'} class="${CTA} ${state.gymPick ? '' : 'opacity-40'}">이 헬스장으로 할게요</button>
+    ${state.gym ? `<button onclick="state.gymPick=null; gymSave();" class="${SOFT}">헬스장 지우기</button>` : ''}`],
+};
 
 // 가입 뒤의 화면: 오늘 운동, 세트 진행, 마무리, 리포트, 내 설정, 아래에서 올라오는 창
 const CTA = 'w-full py-4 rounded-2xl brand-gradient text-white text-sm font-black cta-shadow active:scale-[0.99] transition';
@@ -3291,7 +3410,7 @@ function renderSettings() {
         <div class="flex-1"><h1 class="text-base font-black">${state.nickname}</h1><div class="text-[13px] text-gray-300">${coach.ko} 코치와 운동 중</div></div>
         <button onclick="openSheet('voice')" class="px-3 rounded-xl bg-white/15 text-[13px] font-black shrink-0">코치 변경</button>
       </section>
-      ${group('내 운동', [row("editStep(3)", '목표', state.goal), row("editStep(7)", '장소와 장비', state.place), row("openSheet('excluded')", '뺀 운동', state.excluded.length ? `${state.excluded.length}개` : '없음'), row("editStep(8)", '요일과 종목 수', `${state.weekdays.map((w) => WD_KO[w]).join('·')}, ${state.defaultCount}종목`), row("editStep(15)", '주간 분할', SPLIT_NAME[splitPlan().split]), row("editStep(10)", '운동 경력', EXPERIENCE.find(([k]) => k === state.experience)[1]), row('toggleUi()', '화면', state.uiMode === 'guide' ? '헬린이' : '중·상급자')])}
+      ${group('내 운동', [row("editStep(3)", '목표', state.goal), row("editStep(7)", '장소와 장비', state.place), row('openGymPicker()', '다니는 헬스장', state.gym ? state.gym.name : '정하지 않음'), row("openSheet('excluded')", '뺀 운동', state.excluded.length ? `${state.excluded.length}개` : '없음'), row("editStep(8)", '요일과 종목 수', `${state.weekdays.map((w) => WD_KO[w]).join('·')}, ${state.defaultCount}종목`), row("editStep(15)", '주간 분할', SPLIT_NAME[splitPlan().split]), row("editStep(10)", '운동 경력', EXPERIENCE.find(([k]) => k === state.experience)[1]), row('toggleUi()', '화면', state.uiMode === 'guide' ? '헬린이' : '중·상급자')])}
       ${group('알림과 음성', [toggle(state.pushAllowed, 'state.pushAllowed=!state.pushAllowed; render();', '푸시 알림', '하루 최대 1번, 밤에는 내가 고른 시각에만 보내요'), row("state.notifyTiming=state.notifyTiming==='before_90m'?'morning_9am':'before_90m'; render();", '알림 받을 때', state.notifyTiming === 'before_90m' ? '운동 90분 전' : `원하는 시각 ${hourLabel(state.notifyMorning)}`), ...(state.notifyTiming === 'morning_9am' ? [row("openSheet('notify')", '알림 시각', `${state.notifyMorning} (눌러서 바꾸기)`)] : []), toggle(state.voiceAllowed, 'state.voiceAllowed=!state.voiceAllowed; render();', '음성 코칭', '이어폰을 꽂았을 때만 나와요'), toggle(state.guideAuto ?? state.uiMode === 'guide', "state.guideAuto=!(state.guideAuto ?? state.uiMode === 'guide'); render();", '처음 하는 운동은 운동법 들려주기', '세트 화면의 🔊 듣기는 언제든 쓸 수 있어요')])}
       ${group('계정', [`<div class="w-full p-4 flex items-center justify-between gap-3 text-sm font-extrabold text-[#191F28]"><span>로그인 정보</span><span class="text-[13px] font-bold text-[#6B7684] text-right">${state.authProvider === 'email' ? `이메일 · ${attr(state.authEmail)}` : state.authProvider === 'phone' ? `휴대폰 · ${attr(state.authEmail)}` : state.authProvider ? `${AUTH_NAMES[state.authProvider]}로 가입함` : '가입 전'}</span></div>`, row('logout()', '로그아웃')])}
       ${group('구독', [row(state.pro ? "openSheet('proPlan')" : "openSheet('pro')", 'BLACKSPOT Pro', state.pro ? `${proStatus().label} · ${proStatus().next.slice(5).replace('-', '/')} ${proStatus().amount}` : '7일 무료 체험'), row("showToast('복원할 구매가 없어요. (화면 예시)')", '구매 복원')])}
@@ -3330,6 +3449,7 @@ const NOTE = '<p class="text-[13px] text-[#6B7684] leading-snug">이 안내는 �
 const PRO_ADDS = ['지난 기록을 보고 다음 운동 무게·횟수를 올리거나 내려요', '처음 3개월은 잘 해내면 다음에 바로 한 칸 올려요', '몸이 지치면 쉬어 가는 주를 권해요', '결석하면 이번 주 계획을 다시 짜고 회복된 부위부터 날짜를 권해요', '힘이 얼마나 늘었는지 그래프로 보여 줘요', '체성분 결과지 사진을 찍으면 숫자를 읽어 줘요', '코치 10명 중 누구든 골라요', '내 기록을 보고 왜 바뀌었는지 코치 노트로 알려 줘요'];
 const SHEETS = {
   ...MATCH_SHEETS,
+  ...GYM_SHEETS,
   notify: () => ['알림 받을 시각', `
     <p class="text-[13px] font-semibold text-[#6B7684]">하루 중 언제든 고를 수 있어요. 운동하는 날 이 시각에 알려 드려요.</p>
     ${notifyWheel()}`],
