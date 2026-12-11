@@ -2217,6 +2217,8 @@ function chooseToday(day) {
 function addSet() { const it = state.board[state.cur]; it.sets += 1; showToast(`${it.ex.name} ${it.sets}세트로 늘렸어요.`); render(); }
 /** D42. 쉬는 시간 15초 줄이기 */
 function cutRest() { if (state.rest) state.rest.end = Math.max(Date.now(), state.rest.end - 15000); render(); }
+/** D144. 쉬는 시간 15초 늘리기 (누를 때마다 15초) */
+function addRest() { if (state.rest) { state.rest.end = Math.max(Date.now(), state.rest.end) + 15000; state.rest.total += 15; } render(); }
 function closeNotice(k) { state.noticeClosed = { ...state.noticeClosed, [k]: true }; render(); }
 function setCondition(c) { state.condition = c; makeBoard(); showToast(c === 'bad' ? '오늘은 무게를 올리지 않고 지난번에 한 그대로 해요.' : '지난번보다 조금 더 해요.'); render(); }
 function pushAction(a) {
@@ -3380,8 +3382,9 @@ function renderSession() {
         <section class="p-4 rounded-3xl bg-[#191F28] text-white space-y-2.5">
           <div class="flex items-center justify-between">
             <div><div class="text-[13px] font-bold text-gray-300">쉬는 중</div><div id="rest-timer-val" class="text-3xl font-black">${mmss(Math.max(0, Math.ceil((state.rest.end - Date.now()) / 1000)))}</div></div>
-            <div class="flex gap-1.5"><button onclick="cutRest()" aria-label="쉬는 시간 15초 줄이기" class="px-3 rounded-xl bg-white/15 text-white text-[13px] font-black">−15초</button><button onclick="state.rest=null; render();" class="px-4 rounded-xl bg-white text-[#191F28] text-[13px] font-black">바로 시작</button></div>
+            <button onclick="state.rest=null; render();" class="px-4 rounded-xl bg-white text-[#191F28] text-[13px] font-black">바로 시작</button>
           </div>
+          <div class="grid grid-cols-2 gap-1.5"><button onclick="cutRest()" aria-label="쉬는 시간 15초 줄이기" class="rounded-xl bg-white/15 text-white text-[13px] font-black">−15초</button><button onclick="addRest()" aria-label="쉬는 시간 15초 늘리기" class="rounded-xl bg-white/15 text-white text-[13px] font-black">+15초</button></div>
           <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden"><div id="rest-timer-bar" class="h-full brand-gradient rounded-full" style="width:100%"></div></div>
         </section>` : ''}
       <section class="p-4 rounded-3xl bg-white border-2 border-[#191F28] space-y-4">
