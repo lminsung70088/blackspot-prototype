@@ -47,16 +47,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 @keyframes spin{to{transform:rotate(360deg)}}
 /* D139. 오늘 운동 화면: 휴대폰 알림 모양, 스팟 렌즈 그림. D140. 무료 회원의 PRO 버튼(빨간 네온) */
 .push-card{border-radius:1.25rem;padding:.8rem .9rem .7rem;background:rgba(232,240,250,.14);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+/* D143. 알림은 코치가 보내는 모양: 코치 얼굴(귀퉁이에 앱 로고)과 이름 */
+.push-row{display:flex;align-items:flex-start;gap:.7rem}
+.push-face{position:relative;flex:none;margin-top:.1rem}
+.push-avatar{width:2.6rem;height:2.6rem;border-radius:999px;border:1px solid rgba(255,255,255,.35)}
+.push-badge{position:absolute;right:-.25rem;bottom:-.2rem;width:1.05rem;height:1.05rem;border-radius:.3rem;box-shadow:0 0 0 2px rgba(22,34,52,.95)}
+.push-main{flex:1;min-width:0}
 .push-top{display:flex;align-items:center;gap:.4rem;font-size:13px;font-weight:700;color:#C3D0DC}
-.push-icon{width:1.2rem;height:1.2rem;border-radius:.3rem}
-.push-app{letter-spacing:.02em}
+.push-from{font-size:14px;font-weight:900;color:#F2F6FA}
 .push-time{margin-left:auto;font-weight:600;color:#9DB2C6}
-.push-body{display:block;width:100%;min-height:0;text-align:left;margin:.4rem 0 .6rem;font-size:14px;font-weight:700;line-height:1.55;color:#F2F6FA}
+.push-body{display:block;width:100%;min-height:0;text-align:left;margin:.2rem 0 .65rem;font-size:14px;font-weight:700;line-height:1.55;color:#F2F6FA}
 .push-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;border-top:1px solid rgba(255,255,255,.14);padding-top:.5rem}
 .push-actions button{min-height:40px;border-radius:.7rem;font-size:13px;font-weight:900;color:#8FC8FF;background:rgba(255,255,255,.06)}
 .lens-icon{width:3.25rem;height:3.25rem;display:flex;align-items:center;justify-content:center;border-radius:1rem;background:rgba(4,16,30,.85);filter:drop-shadow(0 0 6px rgba(89,184,255,.55))}
 .lens-icon svg{width:2.4rem;height:2.4rem}
 .pro-badge{min-height:0;height:2.1rem;padding:0 .6rem;border-radius:.5rem;border:1.5px solid #FF3B5C;color:#FF7A8E;font-size:13px;font-weight:900;letter-spacing:.08em;background:rgba(255,40,70,.1);box-shadow:0 0 0 1px rgba(255,59,92,.25),0 0 12px rgba(255,59,92,.7),inset 0 0 9px rgba(255,59,92,.3);text-shadow:0 0 8px rgba(255,59,92,.95)}
+/* D142. 가입 15단계: 코치 말이 짧아져도 아래 칸이 덜 움직이게 자리를 잡아 둔다 */
+.split-say{min-height:134px}
 /* D138. 가입 13단계: 몸 윤곽 그림, 훑는 빛, 다 찬 게이지의 네온 빛 */
 .bp-figure{width:7rem;height:12rem;padding:.5rem 0;background:radial-gradient(80% 60% at 50% 40%,rgba(58,168,255,.2),rgba(7,26,44,.2) 70%),rgba(4,16,30,.85);border:1px solid rgba(108,180,255,.28)}
 .bp-figure svg{height:100%;width:auto}
@@ -235,10 +242,10 @@ for (const [id, c] of Object.entries(COACH_ROSTER)) Object.assign(c, COACH_LINES
 /** 말투 4가지 (D126). 글은 docs/research/2026-12-10-coach-tones-draft.md 와 같다. 통증 줄은 말투와 상관없이 같다 */
 /** 말투마다 한 벌인 코치 말은 앱 글(src/app/copy.ts 의 TONES)을 그대로 쓴다 (D126). 쉬는 시간 끝은 소리로만, 알림 글은 아직 앱에 없어 여기에만 둔다 */
 const TONE_EXTRA = {
-  warm: { name: '다정', restDone: '쉬는 시간 끝났어요. 숨 고르셨으면 다음 세트 시작해요.', pushText: (name, part) => `${name}님, 오늘 19시에 ${part} 운동하는 날이에요. 피곤하면 종목 2개만 하는 짧은 코스로 바꿀 수 있어요.` },
-  plain: { name: '담백', restDone: '쉬는 시간 끝났습니다. 다음 세트 시작하세요.', pushText: (name, part) => `${name}님, 오늘 19시 ${part} 운동입니다. 피곤하면 종목 2개 코스로 바꿀 수 있습니다.` },
-  bright: { name: '신나는', restDone: '쉬는 시간 끝났어요. 자, 다음 세트 바로 가 봐요.', pushText: (name, part) => `${name}님, 오늘 19시에 ${part} 운동 있어요. 피곤하면 종목 2개 짧은 코스로 가 봐요.` },
-  tiger: { name: '호랑이', restDone: '쉬는 시간 끝났습니다. 바로 자리 잡으세요.', pushText: (name, part) => `${name}님, 오늘 19시 ${part} 운동입니다. 피곤하면 종목 2개 코스로라도 채우세요.` },
+  warm: { name: '다정', restDone: '쉬는 시간 끝났어요. 숨 고르셨으면 다음 세트 시작해요.', pushText: (name, part) => `${name}님, 오늘 19시에 ${part} 운동하는 날이에요. 피곤하면 20분만 하는 짧은 코스로 바꿀 수 있어요.` },
+  plain: { name: '담백', restDone: '쉬는 시간 끝났습니다. 다음 세트 시작하세요.', pushText: (name, part) => `${name}님, 오늘 19시 ${part} 운동입니다. 피곤하면 20분 코스로 바꿀 수 있습니다.` },
+  bright: { name: '신나는', restDone: '쉬는 시간 끝났어요. 자, 다음 세트 바로 가 봐요.', pushText: (name, part) => `${name}님, 오늘 19시에 ${part} 운동 있어요. 피곤하면 20분 짧은 코스로 가 봐요.` },
+  tiger: { name: '호랑이', restDone: '쉬는 시간 끝났습니다. 바로 자리 잡으세요.', pushText: (name, part) => `${name}님, 오늘 19시 ${part} 운동입니다. 피곤하면 20분 코스로라도 채우세요.` },
 };
 const PERSONAS = Object.fromEntries(Object.entries(HX.TONES).map(([id, t]) => [id, {
   id, ...TONE_EXTRA[id], set: t.set, lastSetBuff: t.last_set(10), lastSetHold: t.last_hold, finishEarly: t.finish_early, hydrate: t.hydrate,
@@ -552,12 +559,12 @@ function renderIntro() {
             ${renderCoachPortrait(COACH_ROSTER.mia, 'w-16 h-16 rounded-2xl border-2 border-[#3182F6]')}
           </div>
           <div class="p-3 rounded-2xl bg-white/10 text-left space-y-2">
-            <div class="text-[13px] font-extrabold text-[#FF8A00]">🔔 운동하는 날 하루 한 번 알림</div>
-            <p class="text-[13px] font-bold leading-relaxed">"오늘 7시 하체 날이에요. 피곤하면 종목 2개만 하는 짧은 코스로 할까요?"</p>
+            <div class="text-[13px] font-extrabold text-[#FF8A00]">🔔 운동하는 날 하루 한 번, 코치가 보내는 알림</div>
+            <p class="text-[13px] font-bold leading-relaxed">"오늘 7시 하체 날이에요. 피곤하면 20분만 하는 짧은 코스로 할까요?"</p>
             <div class="flex gap-1.5 text-[13px] font-black">
               <span class="px-2.5 py-1 rounded-lg bg-[#00C48C] text-white">갈게요</span>
-              <span class="px-2.5 py-1 rounded-lg brand-gradient text-white">2개만</span>
               <span class="px-2.5 py-1 rounded-lg bg-white/15 text-gray-300">오늘 패스</span>
+              <span class="px-2.5 py-1 rounded-lg brand-gradient text-white">오늘은 짧게</span>
             </div>
           </div>
         </div>
@@ -987,10 +994,10 @@ function renderOnboarding() {
         <div class="p-4 rounded-3xl bg-[#F5F7FA] space-y-3">
           <div class="p-3.5 rounded-2xl bg-white border border-gray-100 shadow-xs space-y-1.5">
             <div class="flex items-center justify-between text-[13px] font-black text-[#6B7684]">
-              <span>🔔 BLACKSPOT · 하루 최대 1회</span>
+              <span>🔔 코치가 보내는 알림 · 하루 최대 1회</span>
               <span ${state.notifyTiming === 'morning_9am' ? 'data-notify-clock' : ''}>${state.notifyTiming === 'morning_9am' ? state.notifyMorning : '17:30'}</span>
             </div>
-            <p class="text-[13px] font-extrabold text-[#191F28] leading-snug">"오늘 19시 가슴·삼두 날이에요. 피곤하면 종목 2개만 하는 짧은 코스로 할까요?"</p>
+            <p class="text-[13px] font-extrabold text-[#191F28] leading-snug">"오늘 19시 가슴·삼두 날이에요. 피곤하면 20분만 하는 짧은 코스로 할까요?"</p>
           </div>
 
           <button onclick="state.pushAllowed=!state.pushAllowed; render();" class="w-full p-4 rounded-2xl flex items-center justify-between transition ${state.pushAllowed ? 'bg-[#00C48C] text-white shadow-sm' : 'bg-white text-[#4E5968] border border-gray-200'}">
@@ -1265,7 +1272,9 @@ function renderOnboarding() {
     `;
   } else if (s === 15) {
     const p = splitPlan(), a = advice();
-    // D137. 나누는 방식은 탭 다섯 개. 3분할만 세 가지 중에서 한 번 더 고른다. 코치가 권하는 쪽은 초록 빛
+    // D137. 나누는 방식은 탭 다섯 개. 코치가 권하는 쪽은 초록 빛 (글로는 쓰지 않는다, D142)
+    // D142. 요일을 눌러도 이 칸은 움직이지 않는다: 고른 방식은 그대로 두고, 요일 수보다 큰 분할만 흐리게 해서 못 고르게 한다.
+    // 코치 말은 요일마다 길이가 달라서, 고르는 두 칸을 밀지 않도록 그 아래에 둔다
     const tab = SPLIT_TABS.find(([, , kinds]) => kinds.includes(p.split)), tabKinds = tab[2].filter(splitUsable);
     const order = (k) => (E.FULL_BODY_SPLITS.includes(k) ? '매번 전신' : E.SPLIT_DAYS[k].map((d) => DAY[d]).join(' → '));
     ctaLabel = state.editing ? '저장' : '이대로 시작하기';
@@ -1273,18 +1282,14 @@ function renderOnboarding() {
     content = `
       <div class="space-y-5 pt-2">
         <h1 class="text-xl font-black text-[#191F28] leading-snug">${coach.en} 코치와<br/>일주일 운동을 짜 볼게요</h1>
-        <div class="flex items-start gap-3">
-          ${renderCoachPortrait(coach, 'w-12 h-12 rounded-2xl shrink-0')}
-          <p class="flex-1 p-3.5 rounded-2xl rounded-tl-sm bg-[#F5F7FA] text-[13px] font-bold text-[#191F28] leading-relaxed">${splitSay()}</p>
-        </div>
         <section class="space-y-2">
           ${label('운동할 요일', `<span class="text-[13px] font-black text-[#FF2E93]">주 ${a.weekly_freq}회${a.consecutive ? ' · 이어지는 요일 있음' : ''}</span>`)}
-          ${weekdayPicker()}
+          ${weekdayPicker(true)}
         </section>
         <section class="space-y-2">
-          ${label('나누는 방식', '<span class="text-[13px] font-bold text-[#00A876]">초록 빛이 코치 추천</span>')}
+          ${label('나누는 방식')}
           <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="나누는 방식">
-            ${SPLIT_TABS.map(([id, name, kinds]) => { const on = id === tab[0], rec = kinds.includes(a.split), usable = kinds.some(splitUsable); return `<button onclick="pickSplitTab('${id}')" aria-pressed="${on}" aria-label="${name}${rec ? ', 코치 추천' : ''}${usable ? '' : ', 지금 장비로는 고를 수 없어요'}" class="py-3.5 rounded-2xl text-[13px] font-black border-2 transition ${rec ? 'rec-glow ' : ''}${usable ? '' : 'opacity-45 '}${on ? 'border-[#191F28] bg-[#191F28] text-white' : 'border-transparent bg-[#F5F7FA] text-[#4E5968]'}">${name}</button>`; }).join('')}
+            ${SPLIT_TABS.map(([id, name, kinds]) => { const on = id === tab[0], rec = kinds.includes(a.split), fits = kinds.some(splitFits), usable = kinds.some(splitOk); return `<button onclick="pickSplitTab('${id}')" aria-pressed="${on}" aria-disabled="${!usable}" aria-label="${name}${rec ? ', 코치 추천' : ''}${usable ? '' : fits ? ', 지금 장비로는 고를 수 없어요' : `, 운동할 요일을 ${splitNeed(kinds[0])}일 이상 골라야 해요`}" class="py-3.5 rounded-2xl text-[13px] font-black border-2 transition ${rec ? 'rec-glow ' : ''}${usable ? '' : 'opacity-45 '}${on ? 'border-[#191F28] bg-[#191F28] text-white' : 'border-transparent bg-[#F5F7FA] text-[#4E5968]'}">${name}</button>`; }).join('')}
           </div>
           ${tabKinds.length > 1 ? `
           <div class="space-y-1.5" role="group" aria-label="${tab[1]} 중에서 고르기">
@@ -1297,8 +1302,11 @@ function renderOnboarding() {
             <div class="text-sm font-black text-[#191F28] leading-snug">${SPLIT_NAME[p.split]}</div>
             <div class="text-[13px] font-semibold text-[#6B7684] leading-snug mt-0.5">${order(p.split)}</div>
           </div>`}
-          ${splitCycleNote() ? `<p class="text-[13px] font-semibold text-[#6B7684] leading-snug">${splitCycleNote()}</p>` : ''}
-          <details class="p-3.5 rounded-2xl bg-[#F5F7FA] text-[13px] font-semibold text-[#4E5968] leading-relaxed">
+          <div class="flex items-start gap-3 split-say">
+            ${renderCoachPortrait(coach, 'w-12 h-12 rounded-2xl shrink-0')}
+            <p class="flex-1 p-3.5 rounded-2xl rounded-tl-sm bg-[#F5F7FA] text-[13px] font-bold text-[#191F28] leading-relaxed">${splitSay()}</p>
+          </div>
+          <details ${state.splitWhyOpen ? 'open' : ''} ontoggle="state.splitWhyOpen=this.open" class="p-3.5 rounded-2xl bg-[#F5F7FA] text-[13px] font-semibold text-[#4E5968] leading-relaxed">
             <summary class="font-extrabold text-[#191F28] cursor-pointer min-h-[24px]">왜 이 방식인가요?</summary>
             <p class="mt-2">${SPLIT_WHY[p.split]}</p>
             <p class="mt-1">연구에서는 일주일 운동량이 같으면 나누는 방식에 따른 차이가 크지 않았어요. 꾸준히 지킬 수 있는 방식이 가장 좋아요.</p>
@@ -1397,8 +1405,9 @@ function renderOnboarding() {
 }
 
 /** 요일 7개 고르기 (D31) */
-function weekdayPicker() {
-  return `<div class="grid grid-cols-7 gap-1.5">${WD.map((w) => `<button onclick="toggleWeekday('${w}')" aria-pressed="${state.weekdays.includes(w)}" class="min-h-[44px] rounded-xl text-[13px] font-black ${state.weekdays.includes(w) ? 'brand-gradient text-white shadow-sm' : 'bg-[#F5F7FA] text-[#4E5968]'}">${WD_KO[w]}</button>`).join('')}</div>`;
+/** keepSplit: 15단계에서는 요일을 바꿔도 나누는 방식을 그대로 둔다 (D142) */
+function weekdayPicker(keepSplit = false) {
+  return `<div class="grid grid-cols-7 gap-1.5">${WD.map((w) => `<button onclick="toggleWeekday('${w}'${keepSplit ? ', true' : ''})" aria-pressed="${state.weekdays.includes(w)}" class="min-h-[44px] rounded-xl text-[13px] font-black ${state.weekdays.includes(w) ? 'brand-gradient text-white shadow-sm' : 'bg-[#F5F7FA] text-[#4E5968]'}">${WD_KO[w]}</button>`).join('')}</div>`;
 }
 
 // ── 회원가입·로그인 (D56) ─────────────────────────────
@@ -2001,13 +2010,16 @@ function completeOnboarding() {
 }
 
 // ── 요일과 분할 (D30~D33) ─────────────────────────────
-function toggleWeekday(w) {
+/** keepSplit(D142): 15단계에서는 요일을 바꿔도 나누는 방식을 그대로 둔다. 그 방식을 할 수 없게 됐을 때만 코치 추천으로 돌아간다. 8단계에서는 늘 코치 추천을 따른다 */
+function toggleWeekday(w, keepSplit = false) {
   const on = state.weekdays.includes(w);
   if (on && state.weekdays.length === 1) return showToast('하루는 골라 주세요.');
+  const kept = keepSplit ? splitPlan().split : null;
   state.weekdays = on ? state.weekdays.filter((x) => x !== w) : WD.filter((x) => x === w || state.weekdays.includes(x));
   state.weeklyFreq = state.weekdays.length;
   state.weekdaysTouched = true;
-  state.splitPick = null; state.dayOverride = {};
+  state.splitPick = kept && splitOk(kept) ? kept : null; state.dayOverride = {};
+  if (kept && !state.splitPick && advice().split !== kept) showToast(`운동할 요일이 ${state.weeklyFreq}일이라 ${SPLIT_TABS.find(([, , kinds]) => kinds.includes(kept))[1]}은 할 수 없어요. 코치 추천으로 바꿨어요.`);
   render();
 }
 const skill = () => E.skillLevel(state.experience, state.isBeginnerUnknown);
@@ -2033,16 +2045,17 @@ function pickSplit(k) { state.splitPick = k; state.dayOverride = {}; render(); }
 const SPLIT_TABS = [['full', '전신', ['full_ab', 'full_body']], ['2', '2분할', ['2split']], ['3', '3분할', ['3split', 'ppl', 'ul_full']], ['4', '4분할', ['4split']], ['5', '5분할', ['ulppl']]];
 /** D37. 당길 기구가 없으면 등·당기기만 하는 날이 있는 분할은 고를 수 없다 */
 const splitUsable = (k) => E.pullDayAvailable(SEED, profile()) || !E.SPLIT_DAYS[k].some((d) => E.PULL_ONLY_DAYS.includes(d));
+/** D142. 나누는 날의 가짓수가 고른 요일 수보다 많은 분할은 고를 수 없다 (하루면 전신만, 이틀이면 2분할까지) */
+const splitNeed = (k) => new Set(E.SPLIT_DAYS[k]).size;
+const splitFits = (k) => splitNeed(k) <= state.weekdays.length;
+const splitOk = (k) => splitUsable(k) && splitFits(k);
 /** 탭을 누르면 그 탭 안에서 코치 1순위 → 코치의 다른 방법 → 첫 번째 순으로 고른다 */
 function pickSplitTab(id) {
-  const a = advice(), kinds = SPLIT_TABS.find(([x]) => x === id)[2].filter(splitUsable);
+  const a = advice(), [, name, all] = SPLIT_TABS.find(([x]) => x === id);
+  if (!all.some(splitFits)) return showToast(`${name}은 운동할 요일을 ${splitNeed(all[0])}일 이상 골라야 할 수 있어요.`);
+  const kinds = all.filter(splitUsable);
   if (!kinds.length) return showToast('지금 장비로는 등만 하는 날을 채울 운동이 부족해서 이 방식은 고를 수 없어요.');
   pickSplit(kinds.find((k) => k === a.split) ?? kinds.find((k) => a.alternatives.includes(k)) ?? kinds[0]);
-}
-/** 고른 분할의 날 수가 주간 횟수보다 많으면 사실 그대로 한 줄 */
-function splitCycleNote() {
-  const kinds = new Set(E.SPLIT_DAYS[splitPlan().split]).size, n = advice().weekly_freq;
-  return kinds > n ? `주 ${n}회면 ${kinds}가지 날을 한 바퀴 도는 데 일주일이 넘게 걸려요. 아래는 첫 주이고, 다음 주는 이어서 해요.` : '';
 }
 /** 15단계 요일별 부위: "바꾸기"를 누르면 그 줄 아래로 목록이 펼쳐지고, 하나를 고르면 닫힌다 */
 /** 고를 수 있는 날. 이름이 같은 날(상하 분할의 하체와 PPL·4분할의 하체)은 하나만, 지금 고른 쪽을 남긴다 */
@@ -2068,8 +2081,8 @@ function splitSay() {
   const a = advice(), p = splitPlan(), n = a.weekly_freq, days = state.weekdays.map((w) => WD_KO[w]).join('·'), name = SPLIT_NAME[a.split], lv = SKILL_NAME[a.skill];
   const head = `주 ${n}회(${days}) 운동하면 지금 ${lv} 단계에는 ${name} 방식을 권해요.`;
   const warn = (p.split === a.split ? a.warnings : p.warnings).map((w) => SPLIT_WARN[w]).join(' ');
-  // 코치가 다른 방법으로 꼽은 분할이면 '도 좋아요', 그 밖의 분할이면 고른 대로 짰다고만 말한다
-  const other = p.split === a.split ? '' : a.alternatives.includes(p.split) ? ` ${SPLIT_NAME[p.split]} 방식도 좋아요. 이걸로 짜 드릴게요.` : ` 고르신 ${SPLIT_NAME[p.split]} 방식으로 짰어요.`;
+  // 코치가 다른 방법으로 꼽은 분할이면 '도 좋아요', 그 밖의 분할이면 지금 방식으로 짰다고만 말한다 (요일을 바꿔 그대로 둔 방식일 수도 있다, D142)
+  const other = p.split === a.split ? '' : a.alternatives.includes(p.split) ? ` ${SPLIT_NAME[p.split]} 방식도 좋아요. 이걸로 짜 드릴게요.` : ` 지금은 ${SPLIT_NAME[p.split]} 방식으로 짰어요.`;
   return `${head} ${SPLIT_WHY[a.split]}${other} ${warn}`.trim();
 }
 /** 그 하루에 엔진이 고를 종목 앞 3개 */
@@ -2184,7 +2197,11 @@ function twentyCount() {
   for (let n = maxCount(); n > E.SESSION.min_count; n -= 1) if (Math.round(minutes(n)) <= 20) return n;
   return E.SESSION.min_count;
 }
-function setTwenty() { const n = twentyCount(); setCount(n); showToast(`20분에 맞게 ${n}종목으로 줄였어요. 예상 약 ${Math.round(state.plan.estimated_minutes)}분이에요.`); }
+function setTwenty() {
+  const n = twentyCount(), before = state.board.length;
+  setCount(n);
+  showToast(`${n < before ? `20분에 맞게 ${n}종목으로 줄였어요.` : `20분 코스는 ${n}종목이에요.`} 예상 약 ${Math.round(state.plan.estimated_minutes)}분이에요.`);
+}
 /** 지금 장비와 주차로 오늘 고를 수 있는 최대 종목 수 (D42) */
 const maxCount = () => E.maxExerciseCount(SEED, profile(), todayKey(), planWeek());
 /** D43. [변경하기]: 오늘만 다른 하루로. 주간 일정은 그대로 */
@@ -2204,7 +2221,8 @@ function closeNotice(k) { state.noticeClosed = { ...state.noticeClosed, [k]: tru
 function setCondition(c) { state.condition = c; makeBoard(); showToast(c === 'bad' ? '오늘은 무게를 올리지 않고 지난번에 한 그대로 해요.' : '지난번보다 조금 더 해요.'); render(); }
 function pushAction(a) {
   state.pushVisible = false;
-  if (a === 'short') { state.count = 2; if (!started()) makeBoard(); showToast('오늘은 종목 2개만 할게요.'); }
+  // D143. `오늘은 짧게`는 홈의 `⏱ 20분만 하기`(D115)와 같은 일을 한다
+  if (a === 'short' && maxCount() >= 2 && !started()) return setTwenty();
   if (a === 'skip') skipToday();
   if (a === 'go') showToast('좋아요, 기다리고 있을게요.');
   render();
@@ -3184,6 +3202,7 @@ function renderHome() {
   const today = todayKey(), guide = state.uiMode === 'guide', codes = state.plan.reason_codes, max = maxCount(), say = daySay(today);
   // D45·D139. 헬린이 알림은 오늘이 어느 날인지 알려 주고 미리보기로 데려간다. 운동 이름은 미리보기에서 본다. 경험자 알림은 그대로
   // D130. 스팟에 있으면 같은 알림 한 통에 스팟 소식을 싣는다 (알림 수는 그대로)
+  // D143. 알림은 코치가 보내는 모양(코치 얼굴과 이름, 앱 로고는 얼굴 귀퉁이에 작게). 버튼은 갈게요 · 오늘 패스 · 오늘은 짧게(20분 코스, D115)
   const push = spotPush(guide && state.board.length ? `${state.nickname}님, 오늘은 ${DAY[today]} 날이에요. 오늘 할 운동을 미리 확인해 주세요.`
     : p.pushText(state.nickname, day).replace('19시', `${Number(state.time.slice(0, 2))}시`).replace('19:00', state.time), guide && state.board.length);
   const heldNames = HELD_IDS.map((id) => byId(id).name).join(', ');
@@ -3193,12 +3212,17 @@ function renderHome() {
         <section class="space-y-2" aria-label="운동 전 알림 미리 보기">
           <div class="text-[13px] font-black text-[#FF8A00]">🔔 휴대폰에 이렇게 알림이 와요 (${state.notifyTiming === 'morning_9am' ? hourLabel(state.notifyMorning) : '운동 90분 전'})</div>
           <div class="push-card">
-            <div class="push-top"><img src="${BRAND_ICON}" alt="" class="push-icon"><span class="push-app">BLACKSPOT</span><span class="push-time">지금</span></div>
-            ${guide && state.board.length ? `<button onclick="openSheet('preview')" aria-label="알림 누르기: 오늘 운동 미리보기 열기" class="push-body">${push}</button>` : `<p class="push-body">${push}</p>`}
+            <div class="push-row">
+              <span class="push-face">${renderCoachPortrait(coach, 'push-avatar')}<img src="${BRAND_ICON}" alt="" class="push-badge"></span>
+              <div class="push-main">
+                <div class="push-top"><span class="push-from">${coach.ko} 코치</span><span class="push-time">지금</span></div>
+                ${guide && state.board.length ? `<button onclick="openSheet('preview')" aria-label="알림 누르기: 오늘 운동 미리보기 열기" class="push-body">${push}</button>` : `<p class="push-body">${push}</p>`}
+              </div>
+            </div>
             <div class="push-actions">
               <button onclick="pushAction('go')">갈게요</button>
-              <button onclick="pushAction('short')">2개만</button>
               <button onclick="pushAction('skip')">오늘 패스</button>
+              <button onclick="pushAction('short')">오늘은 짧게</button>
             </div>
           </div>
         </section>` : ''}
