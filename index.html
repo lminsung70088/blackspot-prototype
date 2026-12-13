@@ -358,6 +358,26 @@ button.set-side{color:#F0626E}
 button.set-side svg{stroke-width:1.5}
 .set-row.done .set-side{color:#3FE0B0}
 .set-add{width:100%;min-height:50px;border:1.5px dashed rgba(69,211,230,.6);border-radius:12px;background:transparent;color:#45D3E6;font-size:16px;font-weight:600}
+/* D172. 느낌 버튼 아래 설명: 이름보다 작게, 다른 색으로 */
+#app .feel-note{display:block;margin-top:3px;font-size:10.5px;font-weight:600;line-height:1.35;color:#9DB2C6!important;opacity:1}
+#app .feel-note.on-brand{color:rgba(255,255,255,.82)!important}
+/* D173. 쉬는 시간 창 (오너가 고른 초록 #22E88A) */
+.rest-pop{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;overflow-y:auto;background:radial-gradient(120% 70% at 50% 22%,rgba(34,232,138,.16),transparent 62%),linear-gradient(180deg,#03110D,#061A14 55%,#04130E);color:#fff}
+.rest-pop-in{position:relative;width:100%;max-width:430px;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:56px 24px 28px}
+#app .rest-pop-x{position:absolute;top:14px;right:12px;width:44px;height:44px;min-height:44px;border:0;background:none;color:rgba(255,255,255,.7);font-size:20px;font-weight:700}
+.rest-dial{position:relative;width:248px;height:248px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.rest-dial svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 14px rgba(34,232,138,.55))}
+.rest-clock{position:relative;font-size:58px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35)}
+.rest-pills{display:flex;justify-content:center;gap:16px}
+#app .rest-pills button{min-width:112px;height:50px;border-radius:25px;border:1.5px solid rgba(34,232,138,.6);background:rgba(34,232,138,.1);color:#fff;font-size:18px;font-weight:900;box-shadow:0 0 14px rgba(34,232,138,.22)}
+.rest-note{padding:18px;border-radius:20px;border:1px solid rgba(34,232,138,.3);background:rgba(255,255,255,.05);box-shadow:0 0 22px rgba(34,232,138,.08)}
+.rest-note h3{font-size:18px;font-weight:900;color:#fff}
+.rest-note p{margin-top:4px;font-size:15px;font-weight:600;line-height:1.5;color:rgba(255,255,255,.72)}
+.rest-note img{margin-top:8px}
+#app .rest-go{height:60px;border:0;border-radius:30px;background:linear-gradient(120deg,#22E88A,#12D07A);color:#04130E;font-size:18px;font-weight:900;box-shadow:0 0 24px rgba(34,232,138,.6)}
+/* 스팟 렌즈 줄의 표시: 앱과 같은 파란 고리 + 분홍 고리 (2026-12-13 오너가 고른 색) */
+#app .lens-mark{width:44px;height:44px;border-radius:50%;border:3px solid #3AA8FF;background:#03101D;display:flex;align-items:center;justify-content:center}
+#app .lens-mark i{display:block;width:18px;height:18px;border-radius:50%;border:3px solid #FF3FA4}
 </style>
 </head>
 <body>
@@ -2739,6 +2759,15 @@ function stepDid(dir) {
   state.did = Math.min(aim, Math.max(timed ? 5 : 1, state.did + (timed ? 5 : 1) * dir));
   render();
 }
+/** D174. 이 운동 끝내기: 한 세트라도 했으면 거기까지로 그 종목을 마치고(보드에 DONE), 아직 없으면 보드로만 돌아간다 */
+function endExercise() {
+  const it = state.board[state.cur];
+  if (!it.log.length) return closeMachine();
+  it.sets = it.log.length; it.over = true;
+  state.cur = null; state.rest = null; state.say = '';
+  if (['cue', 'swap', 'pain', 'painList', 'did', 'setEdit'].includes(state.sheet)) state.sheet = null;
+  afterExercise();
+}
 function saveDid() { const did = state.did; state.sheet = null; completeSet({ kind: 'guide', value: 'max' }, did); }
 function completeSet(feedback, did) {
   const it = state.board[state.cur], p = coachPersona(), d = recordSet(it, feedback, did);
@@ -2862,7 +2891,11 @@ function tick() {
       showToast(`<span class="workout-mint">${icon(symbol)}</span> ${message}`);
       return render();
     }
-    if (el) { el.textContent = mmss(left); document.getElementById('rest-timer-bar').style.width = `${(left / state.rest.total) * 100}%`; }
+    if (el) el.textContent = mmss(left);
+    const bar = document.getElementById('rest-timer-bar');
+    if (bar) bar.style.width = `${(left / state.rest.total) * 100}%`;
+    // D173. 쉬는 시간 창의 고리
+    for (const id of ['rest-arc', 'rest-arc-glow']) document.getElementById(id)?.setAttribute('stroke-dasharray', restArc(left, state.rest.total));
   }
   const r = state.cardio.run, big = document.getElementById('cardio-timer-val');
   if (!r || r.pausedAt) return;
@@ -4224,7 +4257,7 @@ function renderHome() {
         </section>` : ''}
       ${state.board.length ? `
         <button onclick="openFinder()" class="workout-mint workout-glow w-full p-4 rounded-3xl bg-white border border-gray-200 text-left flex items-center gap-3">
-          <span class="lens-icon shrink-0" aria-hidden="true">${icon('lens', 38)}</span>
+          <span class="lens-mark shrink-0" aria-hidden="true"><i></i></span>
           <span class="min-w-0"><span class="block text-sm font-black text-[#191F28]">${HX.FINDER.title}</span><span class="block text-[13px] font-semibold text-[#6B7684] leading-snug">${HX.finderHint(true)}</span></span>
         </button>` : ''}
       <section id="workout-board" tabindex="-1" class="space-y-3">
@@ -4294,17 +4327,44 @@ function setTable(it) {
         <button onclick="addSet()" class="set-add">+ 세트 추가</button>`;
 }
 
+/** D173. 세트를 끝내면 화면 위로 뜨는 쉬는 시간 창 (앱과 같다). 닫아도 시간은 계속 가고 화면 안의 쉬는 시간 카드가 이어서 보여 준다 */
+const REST_RING = 2 * Math.PI * 107;
+const restArc = (left, total) => `${(REST_RING * Math.min(1, Math.max(0, left / (total || left || 1)))).toFixed(1)} ${REST_RING.toFixed(1)}`;
+function restPopup(e, next) {
+  const left = Math.max(0, Math.ceil((state.rest.end - Date.now()) / 1000)), arc = restArc(left, state.rest.total);
+  return `
+    <div class="rest-pop" role="dialog" aria-modal="true" aria-label="쉬는 시간">
+      <div class="rest-pop-in">
+        <button onclick="state.rest.open=false; render();" aria-label="쉬는 시간 창 닫기" class="rest-pop-x">✕</button>
+        <div class="rest-dial">
+          <svg viewBox="0 0 248 248" aria-hidden="true">
+            <circle cx="124" cy="124" r="107" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="10"/>
+            <circle id="rest-arc-glow" cx="124" cy="124" r="107" fill="none" stroke="#22E88A" stroke-opacity=".18" stroke-width="26" stroke-linecap="round" stroke-dasharray="${arc}" transform="rotate(-90 124 124)"/>
+            <circle id="rest-arc" cx="124" cy="124" r="107" fill="none" stroke="#22E88A" stroke-width="14" stroke-linecap="round" stroke-dasharray="${arc}" transform="rotate(-90 124 124)"/>
+          </svg>
+          <div id="rest-timer-val" class="rest-clock">${mmss(left)}</div>
+        </div>
+        <div class="rest-pills"><button onclick="cutRest()" aria-label="쉬는 시간 15초 줄이기">−15초</button><button onclick="addRest()" aria-label="쉬는 시간 15초 늘리기">+15초</button></div>
+        <section class="rest-note">
+          <h3>다음 세트 코치 노트</h3>
+          <p>${e.stimulus_cue}</p>
+          ${exerciseImage(e.illustration_key, 132)}
+        </section>
+        <button onclick="state.rest=null; render();" class="rest-go">${next} 바로 시작</button>
+      </div>
+    </div>`;
+}
+
 function renderSession() {
   const it = state.board[state.cur], e = it.ex, n = it.log.length + 1, guide = state.uiMode === 'guide', last = n === it.sets, timed = e.load_mode === 'timed';
   const best = it.log.at(-1), real = best ? E.effectiveLoad(e, best.weight_kg, state.weightKg) : 0;
-  // D88·D101. 지난 기록 한 줄과 그때 느낌(사실만). D100. Pro 헬린이에게만, 다 채우면 실제로 오를 때만 버튼 아래 한 줄
+  // D88·D101. 지난 기록 한 줄과 그때 느낌(사실만). D100의 버튼 아래 한 줄은 뺐다 (D172)
   const ld = state.lastDone[e.id];
   const feelOf = (r) => (r <= 6.5 ? '가벼움' : r >= 9 ? '무거움' : '적당함');
   const rp = ld?.day?.map((d) => d.rpe) ?? [];
   const feels = rp.length ? (guide ? (() => { const c = ['가벼움', '적당함', '무거움'].map((f) => [f, rp.filter((r) => feelOf(r) === f).length]).filter(([, k]) => k > 0); return c.length === 1 ? (rp.length === 1 ? `1세트 ${c[0][0]}` : `${rp.length}세트 모두 ${c[0][0]}`) : c.map(([f, k]) => `${f} ${k}세트`).join(', '); })() : `RPE ${rp.join(', ')}`) : '';
   const lastLine = ld ? `지난번 ${load(e, ld)}${feels ? ` · ${feels}` : ''}` : '첫 기록이에요';
   const auto = state.pro || state.freeDay !== state.date;
-  const growHint = guide && auto && state.condition === 'good' && (lowered(it) || E.risesOnSuccess(state.bases.find((b) => b.exercise_id === e.id) ?? null, it.ex, { ...it.target, weight_kg: it.reference_weight_kg }, { linear: E.linearProgressionOn(state.experience, TODAY, state.date), body_weight_kg: state.weightKg }));
   const warmPending = it.warm === 'pending' && it.log.length === 0, say = state.say || (confirming(it) ? coachPersona().confirm(load(e, it.target)) : lowered(it) && !it.log.length ? coachPersona().comeback : '');
   return `
     <div class="px-5 pt-4 pb-32 space-y-4">
@@ -4323,7 +4383,7 @@ function renderSession() {
         ${it.finderOut || state.memos?.[e.id] ? `${state.memos?.[e.id] ? `<p class="text-[13px] font-bold text-[#4E5968]">${state.memos[e.id]}</p>` : ''}<button onclick="openSheet('memo')" class="workout-mint px-3 py-2 rounded-xl bg-white text-[13px] font-black text-[#191F28]">${icon('memo', 14)} ${FINDER_MEMO_LABEL}</button>` : ''}
       </section>
       ${say ? `<p class="p-4 rounded-2xl bg-[#191F28] text-white text-sm font-bold leading-relaxed">${say}</p>` : ''}
-      ${state.rest ? `
+      ${state.rest && state.rest.open === false ? `
         <section class="p-4 rounded-3xl bg-[#191F28] text-white space-y-2.5">
           <div class="flex items-center justify-between">
             <div><div class="text-[13px] font-bold text-gray-300">쉬는 중</div><div id="rest-timer-val" class="text-3xl font-black">${mmss(Math.max(0, Math.ceil((state.rest.end - Date.now()) / 1000)))}</div></div>
@@ -4343,18 +4403,20 @@ function renderSession() {
           <button onclick="warmupDone()" class="${CTA}">웜업 완료 · 60초 쉬기</button>` : guide ? `
           <div class="text-center text-[13px] font-extrabold text-[#4E5968]">방금 세트 어땠나요?</div>
           <div class="grid grid-cols-3 gap-2 text-sm font-black">
-            <button onclick="completeSet({kind:'guide',value:'light'})" class="py-3 rounded-2xl bg-[#E8FFF6] text-[#00694B]">가벼움<br/><span class="text-[11px] font-bold opacity-80">${timed ? '채우고 힘이<br/>한참 남았어요' : '채우고 4번<br/>넘게 남았어요'}</span></button>
-            <button onclick="completeSet({kind:'guide',value:'moderate'})" class="py-3 rounded-2xl brand-gradient text-white">적당함<br/><span class="text-[11px] font-bold opacity-90">${timed ? '채우고 힘이<br/>조금 남았어요' : '채우고 2~3번<br/>남았어요'}</span></button>
-            <button onclick="askDid()" class="py-3 rounded-2xl bg-[#FFF0F0] text-[#C0123C]">무거움<br/><span class="text-[11px] font-bold opacity-80">${timed ? '겨우 버텼거나<br/>못 버텼어요' : '겨우 채웠거나<br/>못 채웠어요'}</span></button>
-          </div>${growHint ? '<div class="text-center text-[13px] font-bold text-[#6B7684]">적당함으로 다 채우면 다음에 목표가 올라가요</div>' : ''}` : `
+            <button onclick="completeSet({kind:'guide',value:'light'})" class="py-3 rounded-2xl bg-[#E8FFF6] text-[#00694B]">가벼움<span class="feel-note">${timed ? '채우고 힘이<br/>한참 남았어요' : '채우고 4번<br/>넘게 남았어요'}</span></button>
+            <button onclick="completeSet({kind:'guide',value:'moderate'})" class="py-3 rounded-2xl brand-gradient text-white">적당함<span class="feel-note on-brand">${timed ? '채우고 힘이<br/>조금 남았어요' : '채우고 2~3번<br/>남았어요'}</span></button>
+            <button onclick="askDid()" class="py-3 rounded-2xl bg-[#FFF0F0] text-[#C0123C]">무거움<span class="feel-note">${timed ? '겨우 버텼거나<br/>못 버텼어요' : '겨우 채웠거나<br/>못 채웠어요'}</span></button>
+          </div>` : `
           <div class="flex items-center justify-between text-[13px] font-extrabold"><span>얼마나 힘들었나요? (RPE)</span><span>${state.sel >= 10 ? `${state.sel} · 한계` : `${state.sel} · ${10 - state.sel}회 더 가능`}</span></div>
           <div class="grid grid-cols-5 gap-1.5">${[6, 7, 8, 9, 10].map((r) => pick(state.sel === r, `state.sel=${r}; render();`, r)).join('')}</div>
           <button onclick="completeSet({kind:'rpe',rpe:state.sel})" class="${CTA}">${n}세트 완료</button>`}
+        <button onclick="endExercise()" class="w-full py-3 rounded-2xl bg-[#F5F7FA] text-[#191F28] text-sm font-black">이 운동 끝내기</button>
       </section>
       <div class="dock grid gap-2" style="grid-template-columns:72px 1fr">
         <button onclick="closeMachine()" aria-label="보드로 돌아가기" class="py-3.5 rounded-2xl bg-[#F5F7FA] text-[#191F28] text-sm font-black">← 보드</button>
         <button onclick="openSheet('cue')" class="workout-mint workout-glow py-3.5 rounded-2xl bg-[#F5F7FA] text-[#191F28] text-sm font-black">${icon('bulb', 15)} 자극 안 와요</button>
       </div>
+      ${state.rest && state.rest.open !== false ? restPopup(e, warmPending ? '웜업' : `${n}세트`) : ''}
     </div>`;
 }
 
