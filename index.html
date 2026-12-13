@@ -176,9 +176,10 @@ body{background:#02080F}
 .base-check{display:inline-block;width:1em}
 .base-check.invisible{visibility:hidden}
 #app .signup-cta{
-  color:#fff;background:linear-gradient(180deg,#FF3340,#E8001C);text-shadow:0 1px 2px rgba(80,0,0,.5);
-  border:1.5px solid #FF9AA2;
-  box-shadow:0 0 0 1px #FF2438,0 0 8px #FF1A30,0 0 20px rgba(255,20,45,.85),0 0 44px rgba(255,10,40,.5),inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 10px rgba(255,170,180,.55);
+  /* D183. 주황 → 분홍, 양쪽으로 같은 색 빛이 살짝 번진다 (빨강 네온을 바꿈) */
+  color:#fff;background:linear-gradient(135deg,#F25C00,#E81F80);
+  border:1.5px solid rgba(255,222,205,.62);
+  box-shadow:0 0 6px rgba(255,140,110,.6),-9px 0 20px rgba(255,106,0,.5),9px 0 20px rgba(255,46,147,.55),inset 0 1px 0 rgba(255,255,255,.38);
 }
 #app .signup-cta:disabled{color:#ADB5C0;background:#222027;border-color:#49352E;box-shadow:none;cursor:default}
 .signup-wheel{
