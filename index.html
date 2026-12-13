@@ -477,7 +477,7 @@ const COACH_LINES = {
   chloe: {"pick": "안녕하세요, 전담 코치 클로이예요. 부담 없이, 즐겁게 같이 해요.", "start": "어서 와요. 가볍게 몸 풀고 시작해요.", "finish": "오늘 운동 끝이에요. 식사 잘 챙겨 드시고 푹 쉬세요."},
   mia: {"pick": "전담 코치 미아입니다. 종목 수만 정하세요. 나머지는 제가 맞춥니다.", "start": "오늘 운동 준비됐습니다. 할 수 있는 종목부터 하세요.", "finish": "오늘 정한 종목은 모두 끝났습니다. 기록은 전부 저장했습니다."},
   zoe: {"pick": "반가워요, 전담 코치 조이예요. 같이 땀 좀 흘려 봐요.", "start": "준비됐으면 바로 시작해요. 오늘도 땀 좀 내 봐요.", "finish": "오늘 운동 끝이에요. 시원하게 물 한 잔 하고 다음에 또 봐요."},
-  clara: {"pick": "반가워요, 전담 코치 클라라예요. 피곤한 날엔 무리하지 않게, 컨디션 좋은 날엔 조금 더 해요.", "start": "오늘 컨디션은 어때요?", "finish": "오늘도 고생 많으셨어요."},
+  clara: {"pick": "반가워요, 전담 코치 클라라예요. 피곤한 날엔 무리하지 않게, 컨디션 좋은 날엔 조금 더 해요.", "start": "안녕하세요 회원님. 오늘 컨디션은 어때요?", "finish": "오늘도 고생 많으셨어요."},
   diana: {"pick": "전담 코치 다이애나입니다. 시작했으면 끝까지 갑니다. 대충은 없습니다.", "start": "준비됐으면 바로 시작합니다. 오늘 정한 만큼은 채웁니다.", "finish": "오늘 정한 만큼 다 했습니다. 다음 운동도 이대로 갑니다."}
 };
 for (const [id, c] of Object.entries(COACH_ROSTER)) Object.assign(c, COACH_LINES[id], { greet: COACH_LINES[id].pick });
@@ -943,9 +943,6 @@ const GOAL_SAY = {
   '체력 향상': '웨이트 뒤에 인터벌 유산소를 넣어 덜 지치는 몸을 만들어요.',
   '탄탄한 몸매': '근력 운동을 중심으로 짜요. 유산소는 운동 뒤에 원할 때만 골라요.',
 };
-const freqSay = (n) => (n <= 2 ? `주 ${n}회로도 충분히 시작할 수 있어요. 이어 가는 게 가장 중요해요.`
-  : n <= 4 ? '무리 없이 이어 가기 좋은 횟수예요.'
-  : '자주 하는 만큼 쉬는 날도 챙겨요. 피곤한 날은 운동 시작 전에 종목 수를 줄여도 돼요.');
 const estimateSignupMinutes = (count) => 5 + count * 6.75;
 
 const SIGNUP_WHEELS = {
@@ -1401,7 +1398,6 @@ function renderOnboarding() {
           </div>
           ${weekdayPicker()}
           <p class="text-[13px] font-semibold text-[#6B7684]">운동할 요일을 눌러서 골라 주세요. 처음이라면 하루씩 띄운 주 3회(예: 월·수·금)가 무난해요.</p>
-          <div class="signup-reply">${state.weekdaysTouched ? reply(freqSay(state.weeklyFreq)) : ''}</div>
         </div>
 
         <div class="space-y-2.5">
