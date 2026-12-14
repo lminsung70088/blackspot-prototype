@@ -451,10 +451,6 @@ button.set-side svg{stroke-width:1.5}
   <option value="reports-bodycomp">기록 · 체성분 변화 예시</option>
   <option value="together-empty">스팟 · 빈 방</option>
   <option value="together-ring">스팟 · 팀 링 예시</option>
-  <option value="together-received">스팟 · 받은 대결장 예시</option>
-  <option value="together-active">스팟 · 대결 진행 예시</option>
-  <option value="together-result">스팟 · 대결 결과 예시</option>
-  <option value="together-draw">스팟 · 둘 다 채운 예시</option>
   <option value="lens">오늘 운동 · 스팟 렌즈</option>
 </optgroup>
 </select></div>
@@ -3579,7 +3575,6 @@ const INVITE = (() => {
     name: SPOT_NAMES[Number(q.get('n'))] ?? SPOT_NAMES[0],
     mode: q.get('mode') === 'team' ? 'team' : 'survival',
     tag: MATCH_TAGS[Number(q.get('tag'))] ?? MATCH_TAGS[3],
-    duel: q.get('duel') === '1',
   };
 })();
 state.spot = null;
@@ -3645,9 +3640,8 @@ function pastResults() {
 }
 
 // ── 만들기·들어오기·나가기 ──
-function openMatchInvite(duel = false) {
+function openMatchInvite() {
   if (!state.spot && state.weeklyFreq < MATCH_MIN_GOAL) return openSheet('spotMinGoal');
-  state.spotDuelInvite = duel;
   openSheet(state.matchConsent ? (state.spot ? 'spotShare' : 'spotCreate') : 'matchConsent');
 }
 function agreeMatch() {
@@ -3667,7 +3661,6 @@ function joinInvite() {
   state.invitePending = false;
   if (state.spot) return showToast('이미 스팟에 들어가 있어요. 지금 스팟을 나가야 새 스팟에 들어갈 수 있어요.');
   joinSpot(INVITE.name, INVITE.mode, INVITE.tag, INVITE.from, [{ ...DEMO_MEMBERS[0], name: INVITE.from }]);
-  if (INVITE.duel) state.spot.duel = { name: INVITE.from, received: true };
   showToast(`${INVITE.from}님의 '${INVITE.name}'에 들어왔어요.`);
 }
 /** 새 스팟을 만들고 초대 링크를 보낸다 */
@@ -3675,20 +3668,18 @@ function createSpot() {
   const d = state.spotDraft, week = weekOf(state.date);
   state.spot = { name: SPOT_NAMES[d.name], tag: MATCH_TAGS[d.tag], code: newCode(), owner: true, since: state.date, modes: { [week]: d.mode }, goals: {}, cheered: {}, hidden: [], rest: {}, members: [] };
   myGoal(week);
-  return sendInvite(state.spotDuelInvite);
+  return sendInvite();
 }
 /** 카톡 등으로 앱 링크 보내기. 휴대폰 기본 공유 창을 연다 (카카오 SDK 없이) */
-async function sendInvite(duel = false) {
+async function sendInvite() {
   const s = state.spot;
   const mode = modeOf(weekOf(state.date));
   const link = new URL(location.href);
   link.search = new URLSearchParams({
     i: s.code, from: state.nickname, n: SPOT_NAMES.indexOf(s.name), mode,
-    tag: MATCH_TAGS.indexOf(s.tag), ...(duel ? { duel: '1' } : {}),
+    tag: MATCH_TAGS.indexOf(s.tag),
   });
-  const text = duel ? `${state.nickname}님이 BLACKSPOT 스팟 초대와 1:1 대결장을 보냈어요.`
-    : `${state.nickname}님이 BLACKSPOT '${s.name}' 스팟에 초대했어요 (${SPOT_MODES[mode][0]}). 앱을 깔고 가입하면 바로 들어와요. 초대 코드 ${fmtCode(s.code)}`;
-  s.demoDuelInvite = duel;
+  const text = `${state.nickname}님이 BLACKSPOT '${s.name}' 스팟에 초대했어요 (${SPOT_MODES[mode][0]}). 앱을 깔고 가입하면 바로 들어와요. 초대 코드 ${fmtCode(s.code)}`;
   state.sheet = null;
   render();
   try {
@@ -3713,10 +3704,6 @@ function demoJoin() {
   if (!next || s.members.length + 1 >= SPOT_MAX) return showToast('스팟이 꽉 찼어요. 최대 10명이에요.');
   s.members.push({ ...next, joined: weekOf(state.date) });
   s.ringSince = state.date;
-  if (s.demoDuelInvite) {
-    s.demoDuelInvite = false;
-    s.duel = { name: next.name, received: false };
-  }
   showToast(`${next.name}님이 들어왔어요.`);
   render();
 }
@@ -3740,7 +3727,6 @@ function kickMember(name) {
   const s = state.spot;
   s.members = s.members.filter((m) => m.name !== name);
   s.ringSince = state.date;
-  if (s.duel?.name === name) s.duel = null;
   s.code = newCode();
   state.sheet = null;
   showToast(`${name}님을 내보냈어요. 초대 코드를 새로 만들어 예전 링크로는 못 들어와요.`);
@@ -3749,7 +3735,6 @@ function kickMember(name) {
 function hideMember(name) {
   const s = state.spot;
   s.hidden = [...s.hidden, name];
-  if (s.duel?.name === name) s.duel = null;
   state.sheet = null;
   showToast(`${name}님을 내 화면에서 숨겼어요.`);
   render();
@@ -3827,13 +3812,12 @@ function teamStreak() {
   return count;
 }
 function memberRow(x, mode, today) {
-  const badge = duelLightning(x.name, x.me);
   const p = x.rest ? 0 : pctOf(x.n, x.goal), color = x.me ? SPOT_PINK : SPOT_MINT, didToday = x.days.includes(today);
   const status = x.rest ? '쉬어 가는 주' : x.assistedBy ? `${x.assistedBy}님이 스팟함` : x.done ? '완주' : '진행 중';
   const cheered = state.spot.cheered[`${today}:${x.name}`];
   return `<div class="space-y-1.5">
     <div class="flex items-center justify-between gap-2 text-[13px] font-black text-[#191F28]">
-      <span class="truncate">${x.me ? '나' : x.name}${badge}${x.owner ? ' · 방장' : ''}${x.first ? ` <span style="color:${SPOT_MINT}">⚡ FIRST SPOT</span>` : ''}${didToday ? ' · 오늘 ✓' : ''}</span>
+      <span class="truncate">${x.me ? '나' : x.name}${x.owner ? ' · 방장' : ''}${x.first ? ` <span style="color:${SPOT_MINT}">⚡ FIRST SPOT</span>` : ''}${didToday ? ' · 오늘 ✓' : ''}</span>
       <span class="shrink-0" style="color:${x.done ? SPOT_MINT : '#8B95A1'}">${x.rest ? '' : `${x.n}/${x.goal}회 · `}${status}</span></div>
     <div class="flex items-center gap-2"><div class="flex-1 h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,.08)"><div class="h-full" style="width:${p}%;background:${color};box-shadow:0 0 6px ${color}"></div></div>
     ${!x.me && didToday ? (cheered ? '<span class="text-[13px] font-bold text-[#6B7684] w-11 text-center">👏</span>' : `<button onclick="cheer('${x.name}')" aria-label="${x.name}님 응원" ${btnLine} class="w-11 h-8 rounded-lg text-[13px]">👏</button>`) : ''}</div>
@@ -3907,7 +3891,7 @@ const MATCH_SHEETS = {
   spotCopyLink: () => ['초대 링크 복사', `<p>링크를 누르면 복사돼요. 카톡 대화방에 붙여 넣어 주세요.</p>
     <input type="url" aria-label="초대 링크, 누르면 복사" readonly value="${attr(state.spotCopyLink)}" onclick="copySpotLink(this)" class="w-full p-3 rounded-2xl bg-[#F5F7FA] cursor-pointer" />
     <button onclick="closeSheet()" class="${CTA}">닫기</button>`],
-  spotShare: () => ['멤버 초대', `<p class="text-[13px] font-semibold text-[#6B7684]">링크를 받은 사람이 앱을 깔고 가입하면 바로 들어와요. 최대 10명이에요.</p><button onclick="sendInvite(state.spotDuelInvite)" class="${CTA}">${state.spotDuelInvite ? '친구 초대와 대결장 링크 보내기' : '초대 링크 보내기 (카톡·문자)'}</button>`],
+  spotShare: () => ['멤버 초대', `<p class="text-[13px] font-semibold text-[#6B7684]">링크를 받은 사람이 앱을 깔고 가입하면 바로 들어와요. 최대 10명이에요.</p><button onclick="sendInvite()" class="${CTA}">초대 링크 보내기 (카톡·문자)</button>`],
   matchCode: () => ['초대 코드 넣기', `
     <p class="text-[13px] font-semibold text-[#6B7684]">링크가 안 열리면 받은 초대 코드 6자리를 넣어 주세요.</p>
     <input id="match-code" type="text" inputmode="numeric" maxlength="7" aria-label="초대 코드 6자리" placeholder="000-000" class="w-full p-4 rounded-2xl bg-[#F5F7FA] text-center text-lg font-black tracking-widest" />
@@ -3938,12 +3922,10 @@ const MATCH_SHEETS = {
 /** 새 탭 이름 (2026-12-10 오너 결정, D129): 앱 이름의 '스팟'(옆에서 잡아 주는 짝) */
 const TOGETHER_TAB = '스팟';
 function renderTogether() {
-  finishDuelIfDue();
   return `
     <div class="px-5 pt-4 pb-28 space-y-4">
       <h1 class="text-xl font-black text-[#191F28]">${TOGETHER_TAB}</h1>
       ${renderMatchCard()}
-      ${renderDuel()}
       ${renderGymSpotCard()}
     </div>`;
 }
@@ -3973,158 +3955,30 @@ function spotPush(text, guide, synced = state.date) {
   const tone = getSelectedCoach().tone, w = weekOf(state.date);
   const yesterday = addDays(state.date, -1), mineLeft = Math.max(0, myGoal(w) - myDays(w, yesterday).length);
   const syncedThisWeek = weekOf(synced) === w;
-  const duel = duelPush(w, syncedThisWeek);
-  const withDuel = (line) => duel ? `${line} ${duel}` : line;
   const count = syncedThisWeek ? s.members.filter((m) => memberDays(m, w, yesterday).length > 0).length : null;
   if (tone === 'tiger') {
     const attendance = count === null ? '' : `이번 주 스팟에서 ${count}명이 출석했어요. `;
     const intro = guide ? text : `${text.split('. ')[0].replace(/\.$/, '')}.`;
-    return withDuel(`${intro} ${attendance}내 이번 주 운동은 ${mineLeft}회 남았어요.`);
+    return `${intro} ${attendance}내 이번 주 운동은 ${mineLeft}회 남았어요.`;
   }
   const lines = SPOT_PUSH[tone] ?? SPOT_PUSH.warm;
   let add;
   if (count !== null) add = count ? lines.some(count) : lines.none;
   else if (mineLeft > 0) add = lines.left(mineLeft);
-  if (!add) return withDuel(text);
+  if (!add) return text;
   const first = text.split('. ')[0];
-  return withDuel(guide ? `${text} ${add.split('. ')[0]}${add.includes('. ') ? '.' : ''}` : `${first}. ${add}`);
+  return guide ? `${text} ${add.split('. ')[0]}${add.includes('. ') ? '.' : ''}` : `${first}. ${add}`;
 }
 
-// 1:1 대결장 화면 시안. 방과 출석은 스팟의 기존 시안 값을 쓴다.
-function duelOpponent(name) {
-  const s = state.spot;
-  return s?.members.find((member) => member.name === name && !s.hidden.includes(name));
-}
-
-function duelRates(duel, upTo) {
-  const rival = duelOpponent(duel.name);
-  return {
-    name: rival.name,
-    mine: pctOf(myDays(duel.start, upTo).length, myGoal(duel.start)),
-    theirs: pctOf(memberDays(rival, duel.start, upTo).length, rival.goal),
-  };
-}
-
-function sendDuel(index) {
-  const s = state.spot, member = s?.members[index];
-  if (!member || !duelOpponent(member.name)) return;
-  finishDuelIfDue();
-  if (s.duel) return;
-  s.duel = { name: member.name, received: false };
-  closeSheet();
-}
-
-function answerDuel(accept) {
-  const s = state.spot, duel = s?.duel;
-  if (!duel || duel.start || !duelOpponent(duel.name)) return;
-  if (accept) duel.start = addDays(weekOf(state.date), 7);
-  else s.duel = null;
-  render();
-}
-
-function finishDuelIfDue() {
-  const s = state.spot, duel = s?.duel;
-  if (!duel?.start) return;
-  const ends = addDays(duel.start, 6);
-  if (state.date <= ends) return;
-  const rates = duelRates(duel, ends);
-  const outcome = rates.mine === rates.theirs ? '무' : rates.mine > rates.theirs ? '승' : '패';
-  (s.duelHistory ??= []).push({ ...rates, ends, outcome });
-  s.duel = null;
-}
-
-function duelLightning(name, mine = false) {
-  return (state.spot.duelHistory ?? []).some((r) => state.date <= addDays(r.ends, 7) &&
-    (mine ? r.outcome === '승' : r.outcome === '패' && r.name === name)) ? ' ⚡' : '';
-}
-
-function duelBars({ name, mine, theirs }) {
-  return `<div class="duel-bars">
-    ${[[state.nickname, mine, 'focus', duelLightning(state.nickname, true)], [name, theirs, 'full', duelLightning(name)]].map(([nick, pct, tone, badge]) => `<div class="duel-meter" data-tone="${tone}">
-      <div><span>${attr(nick)}${badge}</span><strong>${pct}%</strong></div>
-      ${neonMeter(pct, tone)}
-    </div>`).join('')}
-  </div>`;
-}
-
-function renderDuel() {
-  const s = state.spot;
-  if (!s && state.invitePending) return '';
-  finishDuelIfDue();
-  const duel = s?.duel, history = s?.duelHistory ?? [];
-  const last = history.filter((r) => duelOpponent(r.name)).at(-1);
-  const friends = s?.members.filter((m) => duelOpponent(m.name)) ?? [];
-  const invite = `<button onclick="${friends.length ? "openSheet('duelPick')" : 'openMatchInvite(true)'}" class="${CTA} spot-action">${friends.length ? '1:1 대결장 보내기' : '친구 초대하고 대결장 보내기'}</button>`;
-  let body;
-  if (!duel) {
-    const score = ['승', '패', '무'].map((outcome) => `${history.filter((r) => r.outcome === outcome).length}${outcome}`).join(' ');
-    const result = last?.mine === 100 && last.theirs === 100 ? '둘 다 채움' : last?.outcome === '무' ? '출석률 같음' : '대결 결과';
-    body = `${last ? `<h3>${result}</h3>${duelBars(last)}<p>내 전적 · ${score}</p>` : ''}${invite}`;
-  } else if (!duel.start) {
-    if (duel.received || duel.previewReceiver) {
-      const sender = duel.received ? duel.name : state.nickname;
-      body = `<p><strong>${attr(sender)}</strong>님이 대결장을 보냈어요.</p>
-        <p>받으면 다음 월요일부터 일요일까지 함께 출석률을 봐요.</p>
-        <button onclick="answerDuel(true)" class="${CTA}">받기</button>
-        <button onclick="answerDuel(false)" class="${SOFT}">다음에</button>`;
-    } else {
-      body = `<p><strong>${attr(duel.name)}</strong>님이 답하기를 기다리고 있어요.</p>
-        <button onclick="state.spot.duel.previewReceiver=true; render();" class="${SOFT}">받은 화면 미리 보기</button>`;
-    }
-  } else {
-    const ends = addDays(duel.start, 6), waiting = state.date < duel.start;
-    const schedule = `${kday(duel.start)} ~ ${kday(ends)}`;
-    const remaining = 1 + Math.round((Date.parse(ends) - Date.parse(state.date)) / 864e5);
-    body = `<p>${schedule} · ${waiting ? '시작 예정' : `${remaining}일 남음`}</p>
-      ${duelBars(waiting ? { name: duel.name, mine: 0, theirs: 0 } : duelRates(duel, state.date))}
-      <button onclick="openSheet('duelInfo')" class="${CTA}">대결 기준 보기</button>`;
-  }
-  return `<section class="screen-card duel-card">
-    <div class="duel-title"><h2>1:1 대결장</h2><span>시안</span></div>
-    <p>각자 정한 주간 목표 대비 출석률만 비교해요.</p>
-    ${body}
-  </section>`;
-}
-
-const DUEL_SHEETS = {
-  duelPick: () => ['1:1 대결장 보내기', `<p class="body-date">한 명에게 보낼 수 있어요.</p>
-    ${state.spot.members.map((m, index) => duelOpponent(m.name) ? `<button onclick="sendDuel(${index})" class="${SOFT}">${attr(m.name)}님에게 보내기</button>` : '').join('')}`],
-  duelInfo: () => ['대결 기준', `<p>2종목 이상 마친 날을 하루 한 번 세요. 각자 목표를 다 채우면 둘 다 채운 것으로 기록해요.</p>
-    <p>무게, 종목, 운동 시간은 서로에게 보이지 않아요. 소식은 코치의 하루 한 번 운동 알림에서 확인할 수 있어요.</p>
-    <button onclick="openSheet('spotMenu')" class="${SOFT}">스팟 메뉴</button>
-    <button onclick="closeSheet()" class="${CTA}">닫기</button>`],
-};
-
-function duelPush(week, syncedThisWeek) {
-  const duel = state.spot.duel;
-  if (!duel) return '';
-  if (!duel.start && duel.received) return '받은 1:1 대결장이 있어요.';
-  if (duel.start === week && syncedThisWeek) return '스팟에서 이번 주 1:1 대결 출석률을 볼 수 있어요.';
-  return '';
-}
-
-// 화면 바로 가기에서 고른 예시. 일반 탭 진입에는 예시 값을 채우지 않는다.
+// 화면 바로 가기에서 고른 예시. 일반 탭 진입에는 예시 값을 채우지 않는다. (1:1 대결장은 2026-12-15 오너 결정 D232로 뺐다)
 function showSpotExample(stage) {
   state.weekdays = ['mon', 'wed', 'fri'];
   state.weeklyFreq = state.weekdays.length;
   state.matchConsent = true;
   state.spot = null;
   if (stage === 'empty') return;
-  const week = weekOf(state.date);
   const done = { ...DEMO_MEMBERS[0], days: [1, 2, 3, 4, 5, 6, 0] };
   joinSpot('블랙 스팟', 'team', MATCH_TAGS[3], done.name, [done, ...DEMO_MEMBERS.slice(1, 4)]);
-  if (stage === 'ring') return;
-  const finished = stage === 'result' || stage === 'draw';
-  const start = finished ? addDays(week, -7) : week;
-  state.date = addDays(week, 4);
-  state.spot.members.forEach((member) => { member.joined = start; });
-  state.spot.duel = { name: done.name, received: true, start: stage === 'received' ? null : start };
-  if (stage !== 'received') {
-    const offset = stage === 'draw' ? [0, 2, 4] : [0, 2];
-    state.log = offset.map((days) => ({
-      date: addDays(start, days), day: 'full_body', sets: 6, exercises: 2, volume: 0, details: [],
-    }));
-  }
 }
 
 // ── 다니는 헬스장과 헬스장 스팟 (D131, 2026-12-10 오너 결정) ─────────────
@@ -5238,7 +5092,6 @@ const SHEETS = {
     <button onclick="closeSheet()" class="${DARK}">계속 운동하기</button>
     <button onclick="startFinish()" class="${SOFT}">오늘 운동 끝내기</button>`],
   ...MATCH_SHEETS,
-  ...DUEL_SHEETS,
   ...GYM_SHEETS,
   notify: () => ['알림 받을 시각', `
     <p class="text-[13px] font-semibold text-[#6B7684]">하루 중 언제든 고를 수 있어요. 운동하는 날 이 시각에 알려 드려요.</p>
