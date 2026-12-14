@@ -3700,6 +3700,13 @@ async function sendInvite(duel = false) {
     openSheet('spotCopyLink');
   }
 }
+/** 초대 링크 칸을 누르면 클립보드에 복사한다. 클립보드를 못 쓰는 브라우저는 칸을 골라 복사 명령으로 */
+async function copySpotLink(input) {
+  let copied = false;
+  try { await navigator.clipboard.writeText(input.value); copied = true; } catch { /* 아래 방법으로 */ }
+  if (!copied) { input.select(); copied = document.execCommand('copy'); }
+  showToast(copied ? '링크를 복사했어요. 카톡 대화방에 붙여 넣어 주세요.' : '복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.');
+}
 /** 프로토타입용: 예시 멤버 한 명이 링크로 가입했다고 친다 */
 function demoJoin() {
   const s = state.spot, next = DEMO_MEMBERS.find((m) => !s.members.some((x) => x.name === m.name));
@@ -3897,8 +3904,8 @@ const MATCH_SHEETS = {
     ${d.mode === 'survival' ? `<div class="space-y-2"><div class="text-[13px] font-extrabold text-[#4E5968]">못 채운 사람이 할 일 (앱에서 돈이나 포인트는 걸지 않아요)</div>
       <div class="grid grid-cols-2 gap-2">${MATCH_TAGS.map((t, i) => `<button onclick="state.spotDraft.tag=${i}; render();" aria-pressed="${d.tag === i}" class="py-3 rounded-2xl text-[13px] font-black border-2 ${d.tag === i ? 'border-[#FF2E93] bg-[#FFF5F9] text-[#FF2E93]' : 'border-transparent bg-[#F5F7FA] text-[#4E5968]'}">${t}</button>`).join('')}</div></div>` : ''}
     <button onclick="createSpot()" class="${CTA}">만들고 초대 링크 보내기 (카톡·문자)</button>`]; },
-  spotCopyLink: () => ['초대 링크 복사', `<p>링크를 복사해 카톡 대화방에 붙여 넣어 주세요.</p>
-    <input type="url" aria-label="초대 링크" readonly value="${attr(state.spotCopyLink)}" class="w-full p-3 rounded-2xl bg-[#F5F7FA]" />
+  spotCopyLink: () => ['초대 링크 복사', `<p>링크를 누르면 복사돼요. 카톡 대화방에 붙여 넣어 주세요.</p>
+    <input type="url" aria-label="초대 링크, 누르면 복사" readonly value="${attr(state.spotCopyLink)}" onclick="copySpotLink(this)" class="w-full p-3 rounded-2xl bg-[#F5F7FA] cursor-pointer" />
     <button onclick="closeSheet()" class="${CTA}">닫기</button>`],
   spotShare: () => ['멤버 초대', `<p class="text-[13px] font-semibold text-[#6B7684]">링크를 받은 사람이 앱을 깔고 가입하면 바로 들어와요. 최대 10명이에요.</p><button onclick="sendInvite(state.spotDuelInvite)" class="${CTA}">${state.spotDuelInvite ? '친구 초대와 대결장 링크 보내기' : '초대 링크 보내기 (카톡·문자)'}</button>`],
   matchCode: () => ['초대 코드 넣기', `
