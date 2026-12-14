@@ -3589,7 +3589,8 @@ const fmtCode = (c) => `${c.slice(0, 3)}-${c.slice(3)}`;
 const newCode = () => String(Math.floor(100000 + Math.random() * 900000));
 
 // ── 세기 ──
-/** D128. 2종목 이상 마친 날을 하루 1회로 센다 (20분만 하기·보드 완주도 같은 기준). 실제 앱은 서버가 올라온 기록으로 센다 */
+/** D128·D233. 2종목 이상 마치고 15분 이상 운동한 날을 하루 1회로 센다. 실제 앱은 서버가 올라온 기록의 시각으로 센다.
+ *  20분 코스를 끝까지 한 날은 시간과 상관없이 센다. 시안은 세트 시각을 재지 않아(시험하는 사람이 15분을 기다릴 수 없음) 2종목만 본다 */
 function myDays(week, upTo) {
   const end = addDays(week, 6) < upTo ? addDays(week, 6) : upTo;
   return [...new Set(state.log.filter((l) => l.date >= week && l.date <= end && l.exercises >= 2).map((l) => l.date))].sort();
@@ -3863,7 +3864,7 @@ function renderMatchCard() {
     ${last ? `<button onclick="openSheet('spotResult')" ${btnLine} class="w-full p-3 rounded-2xl text-left text-[13px] font-black">${lastLine} · 합계 ${last.sum}회 <span style="color:${SPOT_MINT}">결과 카드 ›</span></button>` : ''}
     ${body}
     ${assists.map((r) => `<p class="text-[13px] font-bold" style="color:${SPOT_MINT}">${r.assistedBy}님이 추가 출석으로 ${r.me ? '내' : `${r.name}님`} 조각을 스팟했어요.</p>`).join('')}
-    <p class="text-[13px] font-semibold text-[#6B7684]">2종목 이상 마친 날을 1회로 세요. 이번 주 결과는 다음 주 월요일 정오에 정해져요.${next !== mode ? ` 다음 주부터 ${SPOT_MODES[next][0]}예요.` : ''}</p>
+    <p class="text-[13px] font-semibold text-[#6B7684]">2종목 이상 마치고 15분 이상 운동한 날(20분 코스는 끝까지 한 날)을 1회로 세요. 이번 주 결과는 다음 주 월요일 정오에 정해져요.${next !== mode ? ` 다음 주부터 ${SPOT_MODES[next][0]}예요.` : ''}</p>
     ${count < SPOT_MAX ? `<div class="grid">${btn('sendInvite()', `+ 멤버 초대 (${count}/${SPOT_MAX}명)`, false)}</div>` : ''}${demo}`);
 }
 
