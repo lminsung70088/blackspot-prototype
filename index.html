@@ -4445,7 +4445,7 @@ function renderHome() {
             </div>
           </div>
         </section>` : ''}
-      ${guide && state.board.length && !open ? `
+      ${state.board.length && !open ? `
         <button onclick="openSheet('preview')" class="w-full p-4 rounded-3xl bg-white border border-gray-200 text-left flex items-center gap-3">
           <span class="w-16 bg-[#F5F7FA] rounded-xl p-1.5 shrink-0">${renderMachineIllustration(state.board[0].ex)}</span>
           <span class="min-w-0"><span class="block text-sm font-black text-[#191F28]">오늘 할 운동 미리보기</span><span class="block text-[13px] font-semibold text-[#6B7684] leading-snug">${state.place === '헬스장' ? '1분만 미리 보고 가면 헬스장에서 안 헤매요.' : '1분만 미리 보고 시작하면 덜 헤매요.'}</span></span>
@@ -4461,6 +4461,7 @@ function renderHome() {
         ${ask ? `<div class="grid grid-cols-2 gap-2"><button onclick="answerRecovery('go')" class="h-11 rounded-2xl bg-[#191F28] text-white text-[13px] font-black">${ask.go}</button><button onclick="answerRecovery('cardio')" class="h-11 rounded-2xl bg-white text-[#191F28] text-[13px] font-black">${ask.cardio}</button></div>` : ''}
         ${switchAsk ? `<div class="grid grid-cols-2 gap-2"><button onclick="answerSplitSwitch('switch')" class="h-11 rounded-2xl bg-[#191F28] text-white text-[13px] font-black">${switchAsk.yes}</button><button onclick="answerSplitSwitch('keep')" class="h-11 rounded-2xl bg-white text-[#191F28] text-[13px] font-black">${switchAsk.no}</button></div>` : ''}
         ${open ? '' : `
+          <div class="space-y-1.5"><span class="text-[13px] font-extrabold text-[#4E5968]">화면</span><div class="grid grid-cols-2 gap-2">${[['guide', '헬린이'], ['performance', '중·상급자']].map(([m, t]) => pick(state.uiMode === m, state.uiMode === m ? '' : 'toggleUi()', t)).join('')}</div></div>
           <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl bg-white">
             <p class="text-sm font-black text-[#191F28] leading-snug">오늘 루틴 · ${say}${state.todayDay ? ' (오늘만 바꿈)' : ''}</p>
             <button onclick="toggleTodayList()" aria-expanded="${state.openToday}" class="px-3 rounded-xl bg-[#191F28] text-white text-[13px] font-black shrink-0">부위 변경</button>
@@ -4479,7 +4480,7 @@ function renderHome() {
           ${max >= 2 ? `<div class="flex gap-1">
             ${Array.from({ length: max - 1 }, (_, k) => k + 2).map((n) => `<button onclick="setCount(${n})" aria-pressed="${state.board.length === n}" aria-label="${n}개" class="flex-1 min-w-0 rounded-xl text-sm font-black ${state.board.length === n ? 'brand-gradient text-white' : 'bg-white text-[#4E5968]'}">${n}</button>`).join('')}
           </div>` : ''}
-          <p class="text-[13px] font-semibold text-[#6B7684]">${max < E.SESSION.max_count ? `지금 장비로는 최대 ${max}개까지 할 수 있어요. ` : ''}${HX.HOME.count_hint(state.board[0]?.sets ?? state.plan?.base_sets ?? 3)}</p>
+          <p class="text-[13px] font-semibold text-[#6B7684]">${max < E.SESSION.max_count ? `지금 장비로는 최대 ${max}개까지 할 수 있어요. ` : ''}${HX.HOME.count_hint(state.board.length ? Math.min(...state.board.map((b) => b.sets)) : state.plan?.base_sets ?? 3)}</p>
           ${max >= 2 && !open ? `<button onclick="setTwenty()" aria-pressed="${state.short === true}" class="workout-mint workout-glow w-full rounded-xl text-sm font-black ${state.short === true ? 'brand-gradient text-white' : 'bg-white text-[#191F28]'}">${icon('stopwatch')} 20분만 하기</button>` : ''}`}
       </section>
       ${HX.deloadOn(state.deloadWeek, state.pro, state.date) ? `
