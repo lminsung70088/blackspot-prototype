@@ -232,6 +232,9 @@ body{background:#02080F}
   box-shadow:0 0 0 1px rgba(150,245,170,.55),0 0 8px rgba(90,235,140,.75),-10px 0 22px rgba(18,226,140,.55),10px 0 22px rgba(201,255,82,.5),0 0 40px rgba(110,240,120,.3),inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 10px rgba(255,255,255,.3)
 }
 
+/* 가입 페이지 아래 줄의 `로그인` 글자 (2026-12-23 오너가 고른 코덱스 글) */
+#app .auth-login-word{color:#F2F6FA;text-decoration:underline}
+
 /* 요일 칸: 고르지 않은 칸도 겉에 하늘색 네온 빛이 살짝 돈다. 누를 수 있는 칸임을 알린다 (2026-12-23 오너). 앱 StepsA.tsx의 dayGlow와 같은 값 */
 #app .day-chip[aria-pressed="false"]{border:1.5px solid rgba(125,205,255,.6);box-shadow:0 0 8px rgba(103,184,255,.5)}
 
@@ -549,7 +552,7 @@ body[data-look="coach"][data-view="home"] #app header .text-\[\#6B7684\]{display
 <div class="jump"><select id="look" aria-label="화면 모양" onchange="setLook(this.value)"><option value="now">지금 모양</option><option value="ring">2. 로고 링</option><option value="coach">5. 코치가 먼저</option></select>
 <select id="jump" aria-label="화면 바로 가기" onchange="if(this.value) jump(this.value)">
 <option value="">고르기</option>
-<optgroup label="소개"><option value="splash">앱을 켰을 때 (4초)</option><option value="intro-0">소개 1</option><option value="intro-1">소개 2</option><option value="auth-signup">가입 페이지</option><option value="auth-login">로그인 (다시 온 회원)</option></optgroup>
+<optgroup label="소개"><option value="splash">앱을 켰을 때 (4초)</option><option value="intro-0">소개 1</option><option value="intro-1">소개 2</option><option value="auth-android">가입 페이지 (갤럭시)</option><option value="auth-ios">가입 페이지 (아이폰)</option><option value="auth-login">로그인 (다시 온 회원)</option></optgroup>
 <optgroup label="가입"><option value="step-1">1 성별과 나이</option><option value="step-2">2 키와 몸무게</option><option value="step-3">3 목표</option><option value="step-4">4 집중 부위</option><option value="step-5">5 체성분표</option><option value="step-6">6 알림과 음성</option><option value="step-7">7 장소와 장비</option><option value="step-8">8 요일과 시간</option><option value="step-10">10 시작 무게</option><option value="step-11">11 코치 고르기</option><option value="step-12">12 닉네임</option><option value="step-13">13 맞춤 분석</option><option value="auth-plan">13-1 완성된 플랜</option><option value="step-15">15 주간 분할</option></optgroup>
 <optgroup label="앱"><option value="home">오늘 운동</option><option value="set">세트 진행</option><option value="cardio">유산소</option><option value="schedule">다음 PT 예약</option><option value="reports">리포트</option><option value="settings">내 설정</option></optgroup><optgroup label="회원 종류 (D119~D124)"><option value="plan-free">무료 회원으로 보기</option><option value="plan-pro">Pro 회원으로 보기</option></optgroup>
 <optgroup label="화면 의견 시안">
@@ -584,7 +587,7 @@ var HX=(()=>{var pn=Object.defineProperty;var ni=Object.getOwnPropertyDescriptor
 골라 주세요`,greet:"인사하기",tabs:[["male","남성 코치"],["female","여성 코치"]],pro:"Pro",pro_title:"BLACKSPOT PRO",pro_text:"Pro는 가입을 마친 뒤에 시작할 수 있어요. 지금은 무료 코치 2명(클라라·아서) 중에서 골라 주세요. 코치는 나중에 코치 탭에서 바꿀 수 있어요.",first:"전담 코치 첫인사",other:"다른 코치로 다시 고를게요",close:"닫기"},s12:{title:`코치가 회원님을
 어떻게 부를까요?`,desc:"불리고 싶은 이름을 적어주세요. 언제든 바꿀 수 있어요.",field:"닉네임 (마음에 안 들면 눌러서 바꾸세요)",chosen:e=>`${e} 코치로 정했어요`},s13:{badge:"플랜 만드는 중",state:"분석 중",title:`회원님에게 딱 맞는 플랜을
 설계하고 있어요`,stages:["체격·경력 기반 안전 시작 무게 계산","요일에 맞는 분할 고르기","밀기·당기기 균형 맞추기","전담 코치 보이스 연결"],running:"분석 중",waiting:"대기",done:"완료"},s15:{title:`요일별 운동 스케줄을
-확인해 보세요`,desc:"하루 빠져도 괜찮아요. 놓친 부위는 다음 운동 날로 알아서 밀려요.",days:"운동할 요일",consecutive:" · 이어지는 요일 있음",split:"나누는 방식",tab:{full:"전신",2:"2분할",3:"3분할",4:"4분할",5:"5분할"},picked:"✓ 선택",full_order:"매번 전신",mode:"나에게 맞는 화면",mode_tab:{guide:"헬린이",performance:"중·상급자"},mode_note:"고른 대로 운동 화면도 맞춰요. 가입 뒤 코치 탭에서도 바꿀 수 있어요.",week:"코치가 짠 일주일",self:"나누는 방식 직접 고르기",self_hint:"운동해 본 분",choose:"어떻게 나눠서 할까요?",rec:"추천",choice:{full:{title:"전신",sub:"올 때마다 온몸을 조금씩",fit:"주 1~3회 오는 분께 맞아요"},upper_lower:{title:"상체·하체",sub:"하루는 상체, 하루는 하체",fit:"주 4회 이상이거나 이틀 연달아 오는 분께 맞아요"}},next_week:"다음 주",plan_note:"4주 동안은 같은 운동을 해요. 같은 동작을 되풀이해야 기록을 견주기 쉬워요. 4주마다 작은 운동을 새로 바꿔 드려요.",why:"왜 이 방식인가요?",why_note:"연구에서는 일주일 운동량이 같으면 나누는 방식에 따른 차이가 크지 않았어요. 꾸준히 지킬 수 있는 방식이 가장 좋아요.",by_day:"요일별 운동",by_day_hint:"고른 분할 안에서 바꿀 수 있어요",by_day_full:"매번 전신을 해요",change:"바꾸기",close:"닫기",now:"✓ 지금",undo:"코치 추천대로 되돌리기",time:"운동 시간대",time_label:"시작 시각",start:"이 플랜으로 첫 운동 시작하기",none:"지금 장비로는 고를 운동이 없어요",no_pull:"지금 장비로는 등만 하는 날을 채울 운동이 부족해서 이 방식은 고를 수 없어요."}};var ei={fat_loss:`중간에 멈추지 않게,
+확인해 보세요`,desc:"하루 빠져도 괜찮아요. 놓친 부위는 다음 운동 날로 알아서 밀려요.",days:"운동할 요일",consecutive:" · 이어지는 요일 있음",split:"나누는 방식",tab:{full:"전신",2:"2분할",3:"3분할",4:"4분할",5:"5분할"},picked:"✓ 선택",full_order:"매번 전신",mode:"나에게 맞는 화면",mode_tab:{guide:"헬린이",performance:"중·상급자"},mode_note:"고른 대로 운동 화면도 맞춰요. 가입 뒤 코치 탭에서도 바꿀 수 있어요.",week:"코치가 짠 일주일",self:"나누는 방식 직접 고르기",self_hint:"운동해 본 분",choose:"어떻게 나눠서 할까요?",rec:"추천",choice:{full:{title:"전신",sub:"올 때마다 온몸을 조금씩",fit:"주 1~3회 오는 분께 맞아요"},upper_lower:{title:"상체·하체",sub:"하루는 상체, 하루는 하체",fit:"주 4회 이상이거나 이틀 연달아 오는 분께 맞아요"}},next_week:"다음 주",why:"왜 이 방식인가요?",why_note:"연구에서는 일주일 운동량이 같으면 나누는 방식에 따른 차이가 크지 않았어요. 꾸준히 지킬 수 있는 방식이 가장 좋아요.",by_day:"요일별 운동",by_day_hint:"고른 분할 안에서 바꿀 수 있어요",by_day_full:"매번 전신을 해요",change:"바꾸기",close:"닫기",now:"✓ 지금",undo:"코치 추천대로 되돌리기",time:"운동 시간대",time_label:"시작 시각",start:"이 플랜으로 첫 운동 시작하기",none:"지금 장비로는 고를 운동이 없어요",no_pull:"지금 장비로는 등만 하는 날을 채울 운동이 부족해서 이 방식은 고를 수 없어요."}};var ei={fat_loss:`중간에 멈추지 않게,
 이번 다이어트는 끝까지 갈
 페이스를 잡아 드릴게요`,hypertrophy:`이번에는 제대로 키워요,
 무게는 코치가 정해 드릴게요`,endurance:`쉽게 지치지 않는 몸,
@@ -1722,7 +1725,6 @@ function renderOnboarding() {
               ${splitDayOptions(x.day).map(([day, name]) => `<button onclick="chooseWeekdayDay('${x.weekday}', '${day}')" aria-pressed="${x.day === day}" class="w-full p-3 flex items-center justify-between gap-3 text-left border-b border-[#E5E8EB] ${x.day === day ? 'bg-[#F5F7FA]' : 'bg-white'}"><span class="text-sm ${x.day === day ? 'font-black text-[#191F28]' : 'font-bold text-[#4E5968]'}">${name}</span>${x.day === day ? '<span class="text-[13px] font-black text-[#00A876]">✓ 지금</span>' : ''}</button>`).join('')}
             </div>` : ''}`).join('')}
           ${p.edited ? '<button onclick="state.dayOverride={}; render();" class="min-h-[44px] text-[13px] font-extrabold text-[#6B7684] underline">코치 추천대로 되돌리기</button>' : ''}
-          <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">${HX.SIGNUP.s15.plan_note}</p>
         </section>`;
     // D234. 헬린이: 전신 / 상체·하체 카드 둘. 코치가 권하는 카드 오른쪽 위에 추천 (앱 beginnerSplits와 같은 규칙)
     const fullKey = 'full_body'; // D238
@@ -1869,8 +1871,12 @@ const AUTH_ICONS = {
 const AUTH_NAMES = { kakao: '카카오', phone: '휴대폰 번호', apple: 'Apple', google: 'Google', email: '이메일' };
 const AUTH_LABEL = {
   phone: (signup) => (signup ? '휴대폰 번호로 시작하기' : '휴대폰 번호로 로그인'),
-  email: (signup) => (signup ? '이메일로 가입하기' : '이메일로 로그인'),
+  email: (signup) => (signup ? '이메일로 시작하기' : '이메일로 로그인'),
 };
+// 2026-12-23 오너: 가입 페이지에는 기기마다 버튼 둘만, 나머지 셋은 아래 창 (앱 joinMethods와 같은 규칙). 갤럭시: 카카오·Google / 아이폰: 카카오·Apple
+const authOs = () => state.authOs ?? (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'android');
+const joinMethods = () => (authOs() === 'ios' ? { main: ['kakao', 'apple'], more: ['google', 'email', 'phone'] } : { main: ['kakao', 'google'], more: ['apple', 'email', 'phone'] });
+const authBtn = (p, signup, last = null) => `<button onclick="pickAuth('${p}')" class="auth-btn auth-${p}">${AUTH_ICONS[p]}${AUTH_LABEL[p] ? AUTH_LABEL[p](signup) : `${AUTH_NAMES[p]}로 ${signup ? '시작하기' : '계속하기'}`}${last === p ? '<span class="auth-last">지난번</span>' : ''}</button>`;
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function renderAuth() {
@@ -1880,7 +1886,7 @@ function renderAuth() {
   if (state.authView === 'phone') return renderPhoneAuth(signup);
   if (state.authView === 'phoneCode' || state.authView === 'emailCode') return renderCodeAuth();
   const last = !signup && state.lastAuth;
-  const btn = (p) => `<button onclick="pickAuth('${p}')" class="auth-btn auth-${p}">${AUTH_ICONS[p]}${AUTH_LABEL[p] ? AUTH_LABEL[p](signup) : `${AUTH_NAMES[p]}로 계속하기`}${last === p ? '<span class="auth-last">지난번</span>' : ''}</button>`;
+  const btn = (p) => authBtn(p, signup, last);
   // 2026-12-23 오너: 가입 페이지는 소개 바로 다음. 분석이 끝난 뒤에는 같은 자리에 플랜만 보여 주고 [다음]
   const plan = state.authView === 'plan';
   const head = plan
@@ -1888,8 +1894,8 @@ function renderAuth() {
        <h1 class="text-2xl font-black text-[#191F28] leading-snug">${HX.JOIN_SAY[profile().goal].replaceAll('\n', '<br/>')}</h1>
        ${renderSignupPlan()}`
     : signup
-    ? `<h1 class="text-2xl font-black text-[#191F28] leading-snug">계정을 만들고<br/>시작할게요</h1>
-       <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">계정을 연결해 두면 기기를 바꿔도 모든 운동 기록이 안전하게 보호돼요.<br/>가입한 뒤 몇 가지를 여쭤보고 플랜을 만들어 드려요.</p>`
+    ? `<h1 class="text-2xl font-black text-[#191F28] leading-snug">나만의 PT,<br/>여기서 시작해요.</h1>
+       <p class="text-[15px] font-bold text-[#4E5968] leading-relaxed">이번엔 꼭 성공해요 우리!</p>`
     : `<h1 class="text-2xl font-black text-[#191F28] leading-snug">다시 오셨네요</h1>
        <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">${state.lastAuth ? `지난번에 이 폰에서 <b>${AUTH_NAMES[state.lastAuth]}</b>로 로그인했어요.<br/>다른 방법으로 들어가면 기록이 없는 새 계정이 생길 수 있어요.` : '가입했던 방법으로 로그인해 주세요.'}</p>`;
   return `
@@ -1901,9 +1907,10 @@ function renderAuth() {
       </div>
       <div class="my-auto py-4 space-y-3 ${plan ? '' : 'text-center'}">${head}</div>
       <div class="space-y-2.5">
-        ${plan ? '<button onclick="goStep(15)" class="signup-next signup-cta w-full py-4 rounded-2xl font-black text-sm">다음</button>' : ['kakao', 'phone', 'apple', 'google', 'email'].map(btn).join('')}
+        ${plan ? '<button onclick="goStep(15)" class="signup-next signup-cta w-full py-4 rounded-2xl font-black text-sm">다음</button>' : signup ? `${joinMethods().main.map(btn).join('')}<button onclick="openSheet('authMore')" class="auth-btn auth-email">다른 방법으로 시작하기</button>` : ['kakao', 'phone', 'apple', 'google', 'email'].map(btn).join('')}
         ${plan ? '' : signup
-          ? `<button onclick="showAuth('login')" class="w-full text-[13px] font-bold text-[#6B7684]">이미 계정이 있어요 · 로그인</button>`
+          ? `<p class="text-center text-[13px] font-semibold text-[#6B7684] pt-1">🔒 기기를 바꿔도 운동 기록을 이어갈 수 있어요.</p>
+             <button onclick="showAuth('login')" class="w-full text-[13px] font-bold text-[#6B7684]">이미 계정이 있으신가요? <b class="auth-login-word">로그인</b></button>`
           : '<button onclick="showAuth(\'signup\')" class="w-full text-[13px] font-bold text-[#6B7684]">처음이에요 · 가입하러 가기</button>'}
       </div>
       ${busy}
@@ -1982,7 +1989,7 @@ function authForm(title, submit, cta, fields, extra = '', back = 'choose') {
 }
 
 function renderEmailAuth(signup) {
-  return authForm(signup ? '이메일로 가입하기' : '이메일로 로그인', 'submitEmail()', '숫자 6자리 받기', `
+  return authForm(signup ? '이메일로 시작하기' : '이메일로 로그인', 'submitEmail()', '숫자 6자리 받기', `
     <p class="text-[13px] font-semibold text-[#6B7684] leading-relaxed">이 주소로 숫자 6자리를 보내요. 비밀번호는 없어요.</p>
     <label class="block space-y-1.5">
       <span class="block text-[13px] font-extrabold text-[#4E5968]">이메일</span>
@@ -3625,7 +3632,7 @@ function jump(v) {
   if (kind === 'splash') return showSplash();
   if (kind === 'intro') { state.screen = 'intro'; state.introPage = Number(n); return render(); }
   if (kind === 'step') return goStep(Number(n));
-  if (kind === 'auth') return n === 'plan' ? showPlan() : showAuth(n);
+  if (kind === 'auth') { if (n === 'plan') return showPlan(); state.authOs = n === 'ios' ? 'ios' : n === 'android' ? 'android' : null; return showAuth(n === 'login' ? 'login' : 'signup'); }
   if (kind === 'plan') return setPro(n === 'pro');
   if (state.screen !== 'main') {
     if (!state.authProvider) state.authProvider = 'kakao';
@@ -5695,6 +5702,8 @@ const SHEETS = {
     <p class="text-[13px] text-[#6B7684] leading-snug">밤 10시~아침 8시에는 보내지 않아요. 이 안내는 하루 1번 운동 알림과 따로 와요.</p>
     <button onclick="showToast('아이폰은 설정 > 구독, 갤럭시는 Google Play의 결제 및 정기 결제에서 해지해요. (화면 예시)')" class="${SOFT}">구독 해지 방법</button>`]; },
   ref: () => ['계산 기준과 의료 안내', `<div class="text-sm leading-relaxed space-y-3"><p><b>무게 올리기</b> ${HX.INFO.items[0][1]}</p><p><b>유산소 심박수</b> ACSM과 AHA의 일반 운동 안내를 참고해요. (220 − 나이)의 60~70%예요.</p><p><b>의료 안내</b> 이 앱은 일반적인 운동 안내예요. 진단이나 치료를 대신하지 않아요.</p></div>`],
+  // 2026-12-23 오너: 가입 페이지에 없는 가입 방법 셋
+  authMore: () => ['다른 방법으로 시작하기', `<div class="space-y-2.5">${joinMethods().more.map((p) => authBtn(p, true)).join('')}</div>`],
   consent: () => {
     const c = state.consent, all = consentDone();
     const item = (k, t) => `<div class="flex items-center gap-2"><button onclick="state.consent.${k}=!state.consent.${k}; render();" role="checkbox" aria-checked="${c[k]}" class="flex-1 py-1 flex items-center gap-3 text-left"><span class="auth-check ${c[k] ? 'on' : ''}">✓</span><span class="text-sm font-bold text-[#191F28]">${t}</span></button>${k === 'age' ? '' : `<button onclick="showToast('약관 전문은 출시 전에 붙여요. (화면 예시)')" class="px-2 text-[13px] font-bold text-[#6B7684] underline">보기</button>`}</div>`;
